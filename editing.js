@@ -40,7 +40,7 @@ function editPotionForm(p){
     +editField("name","Название",p.name)
     +editField("number","Номер",p.number,"number",'min="1" step="1"'+(standard?' required':''))
     +'<label class="field"><span>Уровень</span><select name="level"'+(standard?' required':'')+'><option value="">не указан</option>'+[1,2,3].map(n=>'<option value="'+n+'"'+(p.level===n?' selected':'')+'>'+n+'</option>').join("")+'</select></label>'
-    +'<label class="field"><span>Длительность</span><select name="duration"><option value="">не указана</option>'+[...new Set([...durationOrder,...(p.duration?[p.duration]:[])])].map(d=>'<option value="'+esc(d)+'"'+(p.duration===d?' selected':'')+'>'+esc(lowerInitial(state.mechanics?.toxicity?.durationLabels?.[d]||d))+'</option>').join("")+'</select></label>'
+    +'<label class="field"><span>Длительность</span><select name="duration"><option value="">не указана</option>'+[...new Set([...durationOrder,...(p.duration?[p.duration]:[])])].filter(d=>Number(p.level)!==3||d!=="5h").map(d=>'<option value="'+esc(d)+'"'+(p.duration===d?' selected':'')+'>'+esc(lowerInitial(state.mechanics?.toxicity?.durationLabels?.[d]||d))+'</option>').join("")+'</select></label>'
     +editField("toxicity","Токсикация",p.toxicity,"number",'step="any"')
     +editField("value","Ценность",p.value,"number",'min="0" step="any"')
     +editEffectTypes.map(type=>editField("effect-"+type,effectLabels[type],effects[type],"number",'step="any"')).join("")
@@ -108,7 +108,7 @@ async function editSave(event){
     const mode=potionEditState.mode,id=recipeMode?potionEditState.recipe.id:potionEditState.potion.id;
     await loadPrivateData(adminState.password);
     if(canEditPotions()){editOpen(mode,id);editStatus("Изменения сохранены.");}
-  }catch(err){editStatus(saved?"Изменения сохранены. Не удалось обновить карточки — перезагрузи страницу.":err.message,true);}
+  }catch(err){editStatus(saved?"Изменения сохранены. Не удалось обновить карточки — перезагрузи страницу.":userErrorText(err),true);}
   finally{potionEditState.busy=false;$("potionEditSave").disabled=saved&&!canEditPotions();}
 }
 function editHistoryValue(value,key){
@@ -130,7 +130,7 @@ async function editLoadHistory(){
         +'<dl>'+e.fields.map(k=>'<dt>'+esc(editFieldNames[k]||k)+'</dt><dd><span class="edit-before">Было: '+esc(editHistoryValue(change.before[k],k))+'</span><span>Стало: '+esc(editHistoryValue(change.after[k],k))+'</span></dd>').join("")+'</dl>'
         +(!e.undoOf&&!e.undoneAt?'<button type="button" class="potion-edit-link" data-edit-undo="'+esc(e.id)+'">Отменить это изменение</button>':e.undoneAt?'<p class="edit-hint">Изменение отменено.</p>':"")+'</details>';
     }).join(""):'<p class="edit-hint">Изменений пока нет.</p>';
-  }catch(err){if(potionEditState.potion?.id===potionId) $("potionEditHistory").textContent=err.message;}
+  }catch(err){if(potionEditState.potion?.id===potionId) $("potionEditHistory").textContent=userErrorText(err);}
 }
 async function editUndo(historyId){
   if(potionEditState.busy||!canEditPotions()) return;
@@ -141,12 +141,15 @@ async function editUndo(historyId){
     const mode=potionEditState.mode,id=mode==="recipe"?potionEditState.recipe.id:potionEditState.potion.id;
     await loadPrivateData(adminState.password);
     if(canEditPotions()){editOpen(mode,id);editStatus("Изменение отменено.");}
-  }catch(err){editStatus(saved?"Изменение отменено. Перезагрузи страницу, чтобы обновить карточки.":err.message,true);}
+  }catch(err){editStatus(saved?"Изменение отменено. Перезагрузи страницу, чтобы обновить карточки.":userErrorText(err),true);}
   finally{potionEditState.busy=false;$("potionEditSave").disabled=!canEditPotions();}
 }
 function initPotionEditing(){
   document.body.insertAdjacentHTML("beforeend",'<dialog id="potionEditDialog" class="potion-edit-dialog" aria-labelledby="potionEditTitle"><form id="potionEditForm"><div class="edit-dialog-head"><div><h2 id="potionEditTitle"></h2><p id="potionEditName"></p></div><button type="button" id="potionEditClose" aria-label="Закрыть">×</button></div><div id="potionEditFields"></div><p id="potionEditStatus" role="status" aria-live="polite"></p><div class="edit-save-row"><button type="submit" id="potionEditSave" class="primary-button">Сохранить изменения</button></div></form><details class="edit-history"><summary>История изменений</summary><div id="potionEditHistory"></div></details></dialog>');
   $("potionEditForm").addEventListener("submit",editSave);
+  $("potionEditForm").addEventListener("change",e=>{
+    if(e.target.name==="level")syncPotionDurationOptions($("potionEditForm").querySelector('[name="duration"]'),e.target.value);
+  });
   $("potionEditClose").addEventListener("click",()=>{if(!potionEditState.busy) $("potionEditDialog").close();});
   $("potionEditDialog").addEventListener("cancel",e=>{if(potionEditState.busy)e.preventDefault();});
   document.addEventListener("click",e=>{

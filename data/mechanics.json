@@ -107,11 +107,6 @@
         }
       },
       "3": {
-        "5h": {
-          "concentration": 40,
-          "efficiency": 50,
-          "resistance": 10
-        },
         "1w": {
           "concentration": 130,
           "efficiency": 150,
@@ -163,7 +158,6 @@
           "1mo": 809
         },
         "3": {
-          "5h": 0,
           "1w": 62,
           "1mo": 133,
           "2mo": 534
@@ -301,7 +295,7 @@
       "3": {
         "5m": null,
         "1h": null,
-        "5h": 22,
+        "5h": null,
         "1w": 10,
         "1mo": 2,
         "2mo": 1

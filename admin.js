@@ -157,6 +157,7 @@ function adminSetField(id,value,overwrite=false){
 function adminPopulatePotion(p,overwrite=false){
   const effects=adminEffectMap(p.effects);
   adminSetField("adminLevel",p.level,overwrite);
+  syncPotionDurationOptions(a$("adminDuration"),a$("adminLevel").value);
   adminSetField("adminNumber",p.number,overwrite);
   adminSetField("adminName",p.name,overwrite);
   adminSetField("adminDuration",p.duration,overwrite);
@@ -517,6 +518,7 @@ function initAdmin(){
 
   ["adminCategory","adminLevel","adminNumber","adminName","adminDuration","adminObservedValue","adminConcentration","adminResistance","adminEfficiency","adminUniqueEffectToggle","adminUniqueEffect","adminUniqueToxicity","adminDescription","adminAuthor"]
     .forEach(id=>a$(id).addEventListener("input",()=>{
+      if(id==="adminLevel")syncPotionDurationOptions(a$("adminDuration"),a$("adminLevel").value);
       if(id==="adminCategory"||id==="adminUniqueEffectToggle") adminSyncEffectMode();
       if(["adminCategory","adminLevel","adminNumber","adminName","adminConcentration","adminResistance","adminEfficiency"].includes(id)){
         adminState.selectedPotionId=null;
@@ -564,7 +566,7 @@ function initAdmin(){
     const st=a$("entryLoginStatus"),password=a$("entryPassword").value;
     st.textContent="Проверяю пароль…";st.className="admin-status";
     try{await adminAuthenticate(password);st.textContent="";showHome("authenticated");}
-    catch(err){adminState.password="";sessionStorage.removeItem("hpwf-editor-password");st.textContent=err.message||String(err);st.className="admin-status error";}
+    catch(err){adminState.password="";sessionStorage.removeItem("hpwf-editor-password");st.textContent=userErrorText(err);st.className="admin-status error";}
   });
   a$("entryPassword").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();a$("entryLoginButton").click();}});
   a$("guestLoginButton").addEventListener("click",()=>{
@@ -576,7 +578,7 @@ function initAdmin(){
 
   a$("editorLoginButton").addEventListener("click",async ()=>{
     const st=a$("editorLoginStatus"); st.textContent="Проверяю пароль…"; st.className="admin-status";
-    try{await adminLogin();st.textContent="";}catch(err){adminState.writePassword="";sessionStorage.removeItem("hpwf-add-recipe-password");st.textContent=err.message||String(err);st.className="admin-status error";}
+    try{await adminLogin();st.textContent="";}catch(err){adminState.writePassword="";sessionStorage.removeItem("hpwf-add-recipe-password");st.textContent=userErrorText(err);st.className="admin-status error";}
   });
   a$("editorPassword").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();a$("editorLoginButton").click();}});
   a$("editorLogoutButton").addEventListener("click",adminEditorLogout);
@@ -584,7 +586,7 @@ function initAdmin(){
 
   a$("databaseLoginButton").addEventListener("click",async ()=>{
     const st=a$("databaseLoginStatus"); st.textContent="Проверяю пароль…"; st.className="admin-status";
-    try{await databaseLogin();}catch(err){sessionStorage.removeItem("hpwf-editor-password");st.textContent=err.message||String(err);st.className="admin-status error";}
+    try{await databaseLogin();}catch(err){sessionStorage.removeItem("hpwf-editor-password");st.textContent=userErrorText(err);st.className="admin-status error";}
   });
   a$("databasePassword").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();a$("databaseLoginButton").click();}});
   a$("databaseLogoutButton").addEventListener("click",adminLogout);
@@ -597,7 +599,7 @@ function initAdmin(){
       const r=await adminSubmitRecipe();
       adminStatus(r.created?"Создано новое зелье и добавлен рецепт.":"Рецепт добавлен к существующему зелью.","success");
     }catch(err){
-      adminStatus(err.message||String(err),"error");
+      adminStatus(userErrorText(err),"error");
     }finally{
       adminRenderValidation();
     }

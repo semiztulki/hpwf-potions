@@ -170,7 +170,9 @@ test('empirical duration weights include named outcomes, keep effect thirds and 
  const filtered=wanted.scenarios(mechanics,[],{...q,duration:'1w',type:'resistance'});
  assert.equal(filtered[0].weight,week.find(x=>x.type==='resistance').weight);
  const l3=wanted.scenarios(mechanics,[],{...q,level:3});
- assert.ok(l3.find(x=>x.duration==='5h').weight>0); // No observations is not an impossible duration.
+ assert.ok(!l3.some(x=>x.duration==='5h'));
+ assert.equal(l3.length,9);
+ assert.ok(Math.abs(l3.reduce((sum,x)=>sum+x.weight,0)-1)<1e-12);
 });
 test('scripted and mixed potions never close ordinary effects; renamed single effects do',()=>{
  const q={level:3,duration:'2mo',type:'efficiency'};

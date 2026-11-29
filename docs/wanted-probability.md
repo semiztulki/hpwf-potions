@@ -8,7 +8,10 @@ potions and renamed single-positive-effect potions are pooled. Old-style, mana,
 custom/multiple-effect and explicitly scripted records are excluded from calibration.
 Special levels come from their recorded level or, when absent, recipe ingredients.
 Counts are stored in value.discoveryDurationModel in data/mechanics.json. A Jeffreys
-half-count per supported duration avoids treating an unobserved duration as impossible.
+half-count is applied only to supported durations. Level III supports one week, one month,
+and two months; the unconfirmed five-hour category is excluded from planning,
+calibration normalization, calculator/cauldron choices and toxicity references until
+an actual precedent is recorded.
 Weights are normalized across all supported durations before applying result filters.
 Effect types retain equal thirds. Actions change sequence identity, not ingredient
 value; this Wanted model does not shift duration weights by action level.

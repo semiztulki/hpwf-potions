@@ -3,7 +3,7 @@ const {test}=require('node:test');
 const planner=require('../effect-planner.js'),wanted=require('../wanted-planner.js'),mechanics=require('../data/mechanics.json');
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-12,`${a} != ${b}`);
 
-test('target duration weights match Wanted, including four supported level-III durations',()=>{
+test('target duration weights match Wanted, with only three supported level-III durations',()=>{
  for(const level of [1,2,3]){
   const scenes=wanted.scenarios(mechanics,[],{level,duration:'all',type:'all'});
   let sum=0;for(const duration of Object.keys(mechanics.value.effectDivisors[level])){
@@ -13,7 +13,9 @@ test('target duration weights match Wanted, including four supported level-III d
   near(sum,1);
  }
  const five=planner.durationProbability(3,'5h',mechanics);
- assert.ok(five>0&&five<.001);
+ assert.equal(five,0);
+ assert.deepEqual(Object.keys(mechanics.value.effectDivisors[3]),['1w','1mo','2mo']);
+ assert.throws(()=>planner.solve({level:3,duration:'5h',type:'concentration',value:500},[],mechanics));
  assert.equal(planner.durationProbability(3,'5m',mechanics),0);
 });
 test('fixed and uniform ingredient values respect open-low/closed-high effect bins',()=>{

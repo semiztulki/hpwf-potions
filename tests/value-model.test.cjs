@@ -57,6 +57,16 @@ vm.runInContext(fs.readFileSync(path.join(root,'app.js'),'utf8').replace('initTa
 context.fixtureIngredients=ingredients;context.fixtureMechanics=mechanics;
 vm.runInContext('state.ingredients=fixtureIngredients;state.mechanics=fixtureMechanics;Object.assign(calculatorEffectDivisors,state.mechanics.value.effectDivisors);initValueCalculator();',context);
 assert.equal(inputs.length,9);
+assert.deepEqual(Array.from(vm.runInContext('calculatorDurations[3]',context)),['1w','1mo','2mo']);
+vm.runInContext('renderMechanics()',context);
+assert.ok(node('mechanicsContent').innerHTML.includes('<td>5 часов</td><td>2</td><td>9</td><td>—</td>'));
+node('admin-duration-fixture').value='5h';
+vm.runInContext("syncPotionDurationOptions(document.getElementById('admin-duration-fixture'),3)",context);
+assert.ok(!node('admin-duration-fixture').innerHTML.includes('value="5h"'));
+assert.equal(node('admin-duration-fixture').value,'');
+vm.runInContext("syncPotionDurationOptions(document.getElementById('admin-duration-fixture'),2)",context);
+assert.ok(node('admin-duration-fixture').innerHTML.includes('value="5h"'));
+
 const setCounts=counts=>{for(const input of inputs)input.value=String(counts[input.dataset.ref]||0);};
 setCounts({'ing-032':11});node('calculatorDuration').value='2mo';
 vm.runInContext('updateValueCalculator()',context);

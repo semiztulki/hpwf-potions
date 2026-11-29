@@ -52,6 +52,40 @@ function openFunctionalTab(id){
   window.scrollTo({top:0,behavior:"instant"});
 }
 
+function russianValidationMessage(control){
+  const v=control.validity;
+  if(v.badInput)return "Введи число.";
+  if(v.valueMissing)return "Заполни это поле.";
+  if(v.rangeUnderflow)return "Введи значение не меньше "+control.min+".";
+  if(v.rangeOverflow)return "Введи значение не больше "+control.max+".";
+  if(v.stepMismatch)return control.step==="1"?"Введи целое число.":"Введи значение с допустимым шагом.";
+  if(v.typeMismatch)return control.type==="email"?"Введи корректный адрес электронной почты.":"Введи корректную ссылку.";
+  if(v.tooShort)return "Введи не менее "+control.minLength+" символов.";
+  if(v.tooLong)return "Введи не более "+control.maxLength+" символов.";
+  if(v.patternMismatch)return "Проверь формат значения.";
+  return "Проверь значение в этом поле.";
+}
+function initRussianFormValidation(){
+  const clear=event=>event.target.setCustomValidity?.("");
+  document.addEventListener("invalid",event=>{
+    const control=event.target;if(!control.setCustomValidity)return;
+    control.setCustomValidity("");
+    control.setCustomValidity(russianValidationMessage(control));
+  },true);
+  document.addEventListener("input",clear,true);
+  document.addEventListener("change",clear,true);
+  document.addEventListener("reset",event=>{
+    for(const control of event.target.elements||[])control.setCustomValidity?.("");
+  },true);
+}
+function userErrorText(error){
+  const message=String(error?.message||error||"");
+  if(/failed to fetch|networkerror|load failed|network request failed|timeout/i.test(message))return "Не удалось связаться с сервером. Проверь соединение и попробуй ещё раз.";
+  if(/unauthorized|invalid password|incorrect password/i.test(message))return "Не удалось войти. Проверь пароль.";
+  if(/forbidden/i.test(message))return "Недостаточно прав для этого действия.";
+  return /[А-Яа-яЁё]/.test(message)?message:"Не удалось выполнить действие. Попробуй ещё раз.";
+}
+
 function initTabs(){
   document.querySelectorAll(".tab[data-tab]").forEach(btn=>btn.addEventListener("click",()=>openFunctionalTab(btn.dataset.tab)));
   document.querySelectorAll("[data-home-tab]").forEach(btn=>btn.addEventListener("click",()=>openFunctionalTab(btn.dataset.homeTab)));
@@ -174,8 +208,14 @@ function calculatedValueText(estimate){
   const range=estimate.minimum===estimate.maximum?'':' ('+fmt(Math.round(estimate.minimum))+'–'+fmt(Math.round(estimate.maximum))+')';
   return fmt(Math.round(estimate.nominal))+range;
 }
-const calculatorDurations={1:["5m","1h","5h","1w"],2:["1h","5h","1w","1mo"],3:["5h","1w","1mo","2mo"]};
+const calculatorDurations={1:["5m","1h","5h","1w"],2:["1h","5h","1w","1mo"],3:["1w","1mo","2mo"]};
 const calculatorDurationLabels={"5m":"5 минут","1h":"1 час","5h":"5 часов","1w":"1 неделя","1mo":"1 месяц","2mo":"2 месяца"};
+function syncPotionDurationOptions(select,level){
+  const previous=select.value;
+  const durations=[...new Set([...durationOrder,...(previous?[previous]:[])])].filter(d=>Number(level)!==3||d!=="5h");
+  select.innerHTML='<option value="">не указана</option>'+durations.map(d=>'<option value="'+esc(d)+'">'+esc(lowerInitial(state.mechanics?.toxicity?.durationLabels?.[d]||d))+'</option>').join("");
+  select.value=durations.includes(previous)?previous:"";
+}
 const calculatorLevelWords={1:"первого",2:"второго",3:"третьего"};
 const calculatorEffectDivisors={};
 const testBrewState={sequence:[],duration:"",finished:false,ready:false};
@@ -722,7 +762,7 @@ async function loadPrivateData(password){
 
 async function load(){
   try{
-    const [i,a,m]=await Promise.all([fetch("data/ingredients.json?v=20261006-groups1"),fetch("data/actions.json?v=20260918-1"),fetch("data/mechanics.json?v=20261128-wanted-probability1")]);
+    const [i,a,m]=await Promise.all([fetch("data/ingredients.json?v=20261006-groups1"),fetch("data/actions.json?v=20260918-1"),fetch("data/mechanics.json?v=20261129-three-durations1")]);
     if(![i,a,m].every(r=>r.ok)) throw new Error("load");
     state.ingredients=await i.json(); state.actions=await a.json(); state.mechanics=await m.json();
     Object.assign(calculatorEffectDivisors,state.mechanics.value.effectDivisors);
@@ -778,4 +818,5 @@ document.querySelectorAll(".recipe-view-btn").forEach(btn=>btn.addEventListener(
   updateRecipeFilterControls();
   renderRecipeBrowser();
 }));
+initRussianFormValidation();
 initTabs();load();

@@ -443,9 +443,10 @@ tbody tr:hover{background:#f5f0fa}
 @media(max-width:720px){.wanted-filter-control{width:100%}.wanted-filter-control select{flex-basis:100%}.wanted-moon-control{flex-wrap:nowrap}.wanted-moon-control label{min-width:0}}
 
 /* Balanced navigation rows: avoid a single orphaned tab at intermediate widths. */
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;padding-inline:max(20px,calc((100vw - 1760px)/2))}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;padding-inline:max(20px,calc((100% - 1240px)/2))}
 .tabs .tab{width:100%;height:100%;padding:10px 12px;line-height:1.35}
 .tabs:has(> .tab[data-auth-only][hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(min-width:1760px){.tabs{grid-template-columns:repeat(8,minmax(0,1fr))}.tabs:has(> .tab[data-auth-only][hidden]){grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:760px){.tabs,.tabs:has(> .tab[data-auth-only][hidden]){grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:14px}.tabs:has(> .tab[data-auth-only][hidden])>.tab:last-child{grid-column:1/-1}}
 @media(max-width:380px){.tabs,.tabs:has(> .tab[data-auth-only][hidden]){grid-template-columns:minmax(0,1fr)}}
+
+.planner-chance{display:table;margin:0 0 18px;padding:8px 12px;border-radius:10px;background:var(--accent-soft);color:var(--ink)}
