@@ -94,3 +94,14 @@ test('no-Moon filter updates composition count and restores Moon variants when c
  assert.match(node('plannerCompositions').innerHTML,/Подходящих составов нет/);
  assert.equal(node('plannerMore').hidden,true);
 });
+
+test('target chance is shown on composition cards and tiny chances are not rounded to zero',()=>{
+ const {node,run}=fixture();
+ run(`function plural(){return 'ингредиент';}
+ effectPlannerState.result={groups:[],candidates:[{counts:[],count:1,rareN:0,seasonalN:0,distance:0,moon:false,base:100,minimum:85,maximum:115,from:1,to:2,probability:.125}]};
+ effectPlannerState.query={};plannerRender();`);
+ assert.match(node('plannerCompositions').innerHTML,/Шанс получить заданное зелье/);
+ assert.match(node('plannerCompositions').innerHTML,/12,5/);
+ run(`effectPlannerState.result.candidates[0].probability=.000001;plannerRender();`);
+ assert.match(node('plannerCompositions').innerHTML,/менее 0,01%/);
+});

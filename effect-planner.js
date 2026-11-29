@@ -6,6 +6,31 @@
     if(![1,2,3].includes(level)||!["concentration","efficiency","resistance"].includes(type)||!Number.isSafeInteger(value)||value<1||!Number.isFinite(divisor)||divisor<=0)throw new Error("Выбери уровень, длительность, вид эффекта и положительное целое значение.");
     return {low:(value-1)*divisor,high:value*divisor,divisor};
   }
+  function durationProbability(level,duration,mechanics){
+    const durations=Object.keys(mechanics.value?.effectDivisors?.[level]||{});
+    if(!durations.includes(duration))return 0;
+    const model=mechanics.value.discoveryDurationModel,counts=model?.counts?.[level],prior=model?.pseudocount??0;
+    const weight=d=>counts?Math.max(0,Number(counts[d])||0)+prior:1;
+    const total=durations.reduce((sum,d)=>sum+weight(d),0);
+    return total>0?weight(duration)/total:1/durations.length;
+  }
+  function valueIntervalChance(candidate,range){
+    const start=candidate.minimum,moon=candidate.moon?450:0;
+    const width=Math.max(0,candidate.maximum-start-moon);
+    if(!width&&!moon)return start>range.low&&start<=range.high?1:0;
+    // Working model: uniform ingredient value plus an independent uniform 0..450 Moon bonus.
+    // Their sum is trapezoidal, rather than uniform over the expanded total range.
+    function cdf(value){
+      const x=value-start,span=width+moon;
+      if(x<=0)return 0;if(x>=span)return 1;
+      if(!width||!moon)return x/span;
+      const shorter=Math.min(width,moon),longer=Math.max(width,moon);
+      if(x<shorter)return x*x/(2*width*moon);
+      if(x<=longer)return (x-shorter/2)/longer;
+      const tail=span-x;return 1-tail*tail/(2*width*moon);
+    }
+    return Math.max(0,Math.min(1,cdf(range.high)-cdf(range.low)));
+  }
   function groups(ingredients,level){
     const map=new Map();
     for(const ingredient of ingredients){
@@ -45,9 +70,10 @@
   }
   function solve(query,ingredients,mechanics){
     const range=target(query,mechanics),matches=[];
+    const outcomeWeight=durationProbability(query.level,query.duration,mechanics)/3;
     const gs=eachComposition(query.level,ingredients,mechanics,c=>{
       if(c.maximum<=range.low||c.minimum>range.high)return;
-      matches.push({...c,counts:c.counts.slice(),from:Math.ceil(c.minimum/range.divisor),to:Math.ceil(c.maximum/range.divisor),distance:Math.abs(c.base-(range.low+range.high)/2),nominalHit:Math.ceil(c.base/range.divisor)===query.value});
+      matches.push({...c,counts:c.counts.slice(),from:Math.ceil(c.minimum/range.divisor),to:Math.ceil(c.maximum/range.divisor),distance:Math.abs(c.base-(range.low+range.high)/2),nominalHit:Math.ceil(c.base/range.divisor)===query.value,probability:outcomeWeight*valueIntervalChance(c,range)});
     },{moon:query.moon??'all'});
     return {...range,groups:gs,candidates:matches};
   }
@@ -67,6 +93,6 @@
     return candidates.filter(c=>(allowed.seasonal!==false||c.seasonalN===0)&&(allowed.veryRare!==false||c.rareN===0))
       .sort((a,b)=>order==="close"?a.distance-b.distance||rarity(a,b):rarity(a,b)||a.distance-b.distance);
   }
-  const api={target,groups,solve,rank,valueRanges,eachComposition};
+  const api={target,durationProbability,valueIntervalChance,groups,solve,rank,valueRanges,eachComposition};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.HpwfEffectPlanner=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

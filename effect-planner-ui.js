@@ -12,12 +12,16 @@ function plannerGroupTile(group,count){
   const first=group.ingredients[0].imageUrl||"",gif="assets/groups/"+group.key+".gif";
   return '<div class="planner-group" tabindex="0" role="group" aria-label="'+esc(label)+', '+count+' шт."><div class="planner-group-picture"><picture><source media="(prefers-reduced-motion: reduce)" srcset="'+esc(first)+'"><img src="'+gif+'" width="56" height="56" alt="'+esc(label)+'" loading="lazy"></picture><strong>×'+count+'</strong></div><span class="planner-group-label">'+esc(kind)+' · '+group.level+' ур.</span><div class="planner-tip" role="tooltip"><strong>'+esc('можно выбрать любой '+{common:'обычный',seasonal:'сезонный',very_rare:'особо редкий'}[group.rarity]+' ингредиент '+group.level+' уровня:')+'</strong><p>'+group.ingredients.map(i=>esc(i.name)).join(", ")+'</p></div></div>';
 }
+function plannerChanceText(probability){
+  if(probability>0&&probability<0.0001)return 'менее 0,01%';
+  return '≈'+new Intl.NumberFormat('ru-RU',{style:'percent',maximumFractionDigits:2}).format(probability);
+}
 function plannerRender(){
   const result=effectPlannerState.result,q=effectPlannerState.query;if(!result)return;
   const candidates=$("plannerNoMoon").checked?result.candidates.filter(c=>!c.moon):result.candidates;
   const sorted=HpwfEffectPlanner.rank(candidates,$("plannerSort").value,{seasonal:$("plannerSeasonal").checked,veryRare:$("plannerRare").checked});
   $("plannerCount").textContent=fmt(sorted.length);
-  $("plannerCompositions").innerHTML=sorted.slice(0,effectPlannerState.limit).map(c=>'<article class="panel planner-option"><div class="planner-option-head"><h3>'+c.count+' '+plural(c.count,"ингредиент","ингредиента","ингредиентов")+'</h3><span class="meta">'+(c.rareN?'Особо редких: '+c.rareN:'Без особо редких')+'</span></div><div class="planner-groups">'+result.groups.map((g,i)=>c.counts[i]?plannerGroupTile(g,c.counts[i]):"").join("")+(c.moon?plannerMoonTile():'')+'</div><p class="planner-value">Ценность: '+fmt(Math.round(c.base))+' <span class="meta">('+fmt(Math.round(c.minimum))+'–'+fmt(Math.round(c.maximum))+')</span></p><p class="potion-effect">Значение эффекта: '+c.from+'–'+c.to+'</p></article>').join("");
+  $("plannerCompositions").innerHTML=sorted.slice(0,effectPlannerState.limit).map(c=>'<article class="panel planner-option"><div class="planner-option-head"><h3>'+c.count+' '+plural(c.count,"ингредиент","ингредиента","ингредиентов")+'</h3><span class="meta">'+(c.rareN?'Особо редких: '+c.rareN:'Без особо редких')+'</span></div><div class="planner-groups">'+result.groups.map((g,i)=>c.counts[i]?plannerGroupTile(g,c.counts[i]):"").join("")+(c.moon?plannerMoonTile():'')+'</div>'+(Number.isFinite(c.probability)?'<p class="planner-chance">Шанс получить заданное зелье: <strong>'+esc(plannerChanceText(c.probability))+'</strong></p>':'')+'<p class="planner-value">Ценность: '+fmt(Math.round(c.base))+' <span class="meta">('+fmt(Math.round(c.minimum))+'–'+fmt(Math.round(c.maximum))+')</span></p><p class="potion-effect">Значение эффекта: '+c.from+'–'+c.to+'</p></article>').join("");
   if(!sorted.length)$("plannerCompositions").innerHTML='<div class="panel empty-state">Подходящих составов нет. Попробуй изменить фильтры или параметры зелья.</div>';
   $("plannerMore").hidden=effectPlannerState.limit>=sorted.length;
 }

@@ -57,3 +57,21 @@ Fully exhausted compositions are always excluded, even if their uncorrected scor
 was below the tolerance. The detailed availability API still returns exact counts.
 The bound and exact-count reuse live only within the existing single calculation;
 there is no new cache across filter changes or page visits, and no Worker.
+
+## Effect-target planner
+
+The effect-target planner displays a per-composition estimate for the exact requested
+level/duration/type/magnitude. Its weight is empirical duration probability times
+1/3 for the selected effect type times the probability of value in ((v-1)d, vd].
+Duration weights and the half-count match Wanted. There is no normalization after
+choosing a duration, so the number is unconditional on that duration occurring.
+Known/novel effects do not change this target probability; this is a target-potion
+estimate, not a discovery estimate, and is not a promise about replaying a known
+fixed recipe. Rarity/Moon filters only change which compositions are displayed.
+
+Ingredient value is assumed uniform inside the existing estimated ingredient range.
+Moon adds an independent continuous uniform bonus in [0,450], never a negative
+bonus. Integrate the convolution of these two uniforms (a trapezoid/triangle), with
+exact handling of fixed ingredient values and open/closed target boundaries.
+This probability model is an assumption, not a measured Moon/ingredient density.
+It only changes target-planner estimates, not Wanted scoring or value bounds.
