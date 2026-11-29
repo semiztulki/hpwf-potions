@@ -3,7 +3,7 @@ const wantedDiscovery={rows:[],limit:30,revision:0,cache:new Map(),ingredients:n
 function wantedEditorAccess(){return accessMode==='authenticated'&&!!adminState.password;}
 function wantedResetFilters(){
   for(const id of ['wantedLevel','wantedDuration','wantedType','wantedRarity'])$(id).value='all';
-  $('wantedMode').value='targets';$('wantedOrder').value='rare';$('wantedNoMoon').checked=false;
+  $('wantedMode').value='compositions';$('wantedOrder').value='rare';$('wantedNoMoon').checked=false;
   wantedDurations();
 }
 function wantedDurations(){
@@ -16,6 +16,7 @@ function wantedDurations(){
 function wantedControlLabels(){
   const compositions=$('wantedMode').value==='compositions';
   $('wantedDurationField').hidden=compositions;$('wantedTypeField').hidden=compositions;
+  $('wantedOrderField').hidden=!compositions;
   if($('wantedOrder').options)$('wantedOrder').options[1].textContent='больший шанс наварить кросивое';
 
 }
@@ -63,7 +64,7 @@ function renderDiscoveryWanted(){
       const compare=(a,b)=>$('wantedOrder').value==='coverage'?b.probability-a.probability||b.unknown-a.unknown||a.rareN-b.rareN||a.seasonalN-b.seasonalN:a.rareN-b.rareN||a.seasonalN-b.seasonalN||b.probability-a.probability||b.unknown-a.unknown;
       wantedDiscovery.compositionResult={candidates:compositions.sort(compare).slice(0,60)};
     }else wantedDiscovery.rows=rows.filter(q=>$('wantedRarity').value==='common'?q.tier===0:$('wantedRarity').value==='seasonal'?q.tier<2:true)
-      .sort((a,b)=>$('wantedOrder').value==='coverage'?b.gap-a.gap||a.tier-b.tier||a.level-b.level||a.value-b.value:a.tier-b.tier||b.gap-a.gap||a.level-b.level||a.value-b.value);
+      .sort((a,b)=>a.tier-b.tier||b.gap-a.gap||a.level-b.level||a.value-b.value);
     wantedDiscovery.limit=30;wantedRenderPage();
   },0);
 }

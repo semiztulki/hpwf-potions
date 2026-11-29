@@ -156,9 +156,18 @@ test('entering Wanted resets all filters and hides unused composition fields',()
  for(const id of ['wantedLevel','wantedDuration','wantedType','wantedMode','wantedOrder','wantedRarity'])$(id).value='changed';
  $('wantedNoMoon').checked=true;run('wantedResetFilters();wantedControlLabels();');
  for(const id of ['wantedLevel','wantedDuration','wantedType','wantedRarity'])assert.equal($(id).value,'all');
- assert.equal($('wantedMode').value,'targets');assert.equal($('wantedNoMoon').checked,false);
+ assert.equal($('wantedMode').value,'compositions');assert.equal($('wantedNoMoon').checked,false);
  $('wantedMode').value='compositions';run('wantedControlLabels();');
  assert.equal($('wantedDurationField').hidden,true);assert.equal($('wantedTypeField').hidden,true);
+ assert.equal($('wantedOrderField').hidden,false);
+ $('wantedMode').value='targets';run('wantedControlLabels();');
+ assert.equal($('wantedOrderField').hidden,true);
+ assert.equal($('wantedDurationField').hidden,false);assert.equal($('wantedTypeField').hidden,false);
+ $('wantedMode').value='compositions';run('wantedControlLabels();');
+ assert.equal($('wantedOrderField').hidden,false);
+ const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
+ assert.match(html,/<select id="wantedMode"><option value="compositions" selected>что смешивать<\/option><option value="targets">неизвестные зелья<\/option>/);
+
 });
 
 test('empirical duration weights include named outcomes, keep effect thirds and do not renormalize filters',()=>{

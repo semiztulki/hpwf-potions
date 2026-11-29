@@ -391,9 +391,9 @@
       <div class="wanted-filters">
         <div class="wanted-filter-control">
           <label for="wantedMode">Показывать</label>
-          <select id="wantedMode"><option value="targets">неизвестные зелья</option><option value="compositions">что смешивать</option></select>
+          <select id="wantedMode"><option value="compositions" selected>что смешивать</option><option value="targets">неизвестные зелья</option></select>
         </div>
-        <div class="wanted-filter-control">
+        <div class="wanted-filter-control" id="wantedOrderField">
           <label for="wantedOrder">Сначала</label>
           <select id="wantedOrder"><option value="rare">доступнее ингредиенты</option><option value="coverage">больший шанс наварить кросивое</option></select>
         </div>
@@ -425,7 +425,7 @@
   <script src="effect-planner.js?v=20261129-chance-sort1" defer></script>
   <script src="effect-planner-ui.js?v=20261129-duration-chance-menu3" defer></script>
   <script src="wanted-planner.js?v=20261128-wanted-threshold1" defer></script>
-  <script src="wanted-ui.js?v=20261128-wanted-probability1" defer></script>
+  <script src="wanted-ui.js?v=20261129-compositions-first1" defer></script>
   <script src="editing.js?v=20261129-duration-chance-menu3" defer></script>
 </body>
 </html>
