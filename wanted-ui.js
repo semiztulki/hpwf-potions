@@ -9,7 +9,7 @@ function wantedResetFilters(){
 function wantedDurations(){
   const level=$('wantedLevel').value,previous=$('wantedDuration').value;
   const levels=level==='all'?[1,2,3]:[Number(level)];
-  const durations=[...new Set(levels.flatMap(l=>Object.keys(state.mechanics?.value?.effectDivisors?.[l]||{})))];
+  const durations=[...new Set(levels.flatMap(l=>HpwfWantedPlanner.planningDurations(l,state.mechanics||{})))];
   $('wantedDuration').innerHTML='<option value="all">все длительности</option>'+durations.map(d=>'<option value="'+d+'">'+esc(calculatorDurationLabels[d]||d)+'</option>').join('');
   $('wantedDuration').value=previous==='all'||durations.includes(previous)?previous:'all';
 }
@@ -55,7 +55,7 @@ function renderDiscoveryWanted(){
         const ranges=HpwfEffectPlanner.valueRanges(level,state.ingredients,state.mechanics,options);
         const common=HpwfEffectPlanner.valueRanges(level,state.ingredients.filter(i=>i.rarity==='common'),state.mechanics,options);
         const seasonal=HpwfEffectPlanner.valueRanges(level,state.ingredients.filter(i=>i.rarity!=='very_rare'),state.mechanics,options);
-        const durations=query.duration==='all'?Object.keys(state.mechanics.value.effectDivisors[level]):[query.duration];
+        const durations=query.duration==='all'?HpwfWantedPlanner.planningDurations(level,state.mechanics):[query.duration];
         const missing=durations.flatMap(duration=>HpwfWantedPlanner.missing(ranges,state.mechanics,known,{...query,duration}));
         rows.push(...HpwfWantedPlanner.annotate(missing,common,seasonal,state.mechanics));
       }

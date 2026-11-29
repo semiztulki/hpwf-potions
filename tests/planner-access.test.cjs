@@ -7,7 +7,7 @@ function fixture(){
  const node=id=>{if(!nodes.has(id))nodes.set(id,{hidden:false,innerHTML:'',textContent:'',value:'',checked:true,addEventListener(){},classList:{add(){},remove(){}}});return nodes.get(id);};
  const tabs=new Map();
  const document={getElementById:node,querySelectorAll(){return[];},querySelector(selector){tabs.set(selector,true);return {classList:{add(){}}};},addEventListener(type,fn){events.set(type,fn);},dispatchEvent(e){events.get(e.type)?.(e);}};
- const c={document,window:{scrollTo(){}},CustomEvent:function(type){this.type=type;},HpwfEffectPlanner:require('../effect-planner.js'),potionTitle:p=>p.id,potionEffectSummary:()=>'+200',recipeItems:()=>'<b>private-recipe</b>'};
+ const c={calculatorDurationLabels:require('../data/mechanics.json').toxicity.durationLabels,document,window:{scrollTo(){}},CustomEvent:function(type){this.type=type;},HpwfEffectPlanner:require('../effect-planner.js'),potionTitle:p=>p.id,potionEffectSummary:()=>'+200',recipeItems:()=>'<b>private-recipe</b>'};
  vm.createContext(c);
  const app=fs.readFileSync(require.resolve('../app.js'),'utf8');
  vm.runInContext(app.slice(0,app.indexOf('function initTabs()')),c);
@@ -104,4 +104,13 @@ test('target chance is shown on composition cards and tiny chances are not round
  assert.match(node('plannerCompositions').innerHTML,/12,5/);
  run(`effectPlannerState.result.candidates[0].probability=.000001;plannerRender();`);
  assert.match(node('plannerCompositions').innerHTML,/менее 0,01%/);
+});
+
+test('target planner duration controls exclude level-II hours and retain level-I hours',()=>{
+ const {c,node,run}=fixture();c.fixtureMechanics=require('../data/mechanics.json');
+ run('state.mechanics=fixtureMechanics');node('plannerLevel').value='2';run('plannerDurations()');
+ assert.ok(!node('plannerDuration').innerHTML.includes('value="1h"'));
+ assert.ok(node('plannerDuration').innerHTML.includes('value="5h"'));
+ node('plannerLevel').value='1';run('plannerDurations()');assert.ok(node('plannerDuration').innerHTML.includes('value="1h"'));
+ node('plannerLevel').value='3';run('plannerDurations()');assert.ok(!node('plannerDuration').innerHTML.includes('value="5h"'));
 });

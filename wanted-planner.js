@@ -39,9 +39,13 @@
       return candidates.length?candidates.map(level=>({...p,level})):[p];
     });
   }
+  function planningDurations(level,mechanics){
+    const excluded=mechanics.value?.planningDurationExclusions?.[level]||[];
+    return Object.keys(mechanics.value?.effectDivisors?.[level]||{}).filter(d=>!excluded.includes(d));
+  }
   function missing(ranges,mechanics,potions,query){
     const {level,duration,type}=query,divisors=mechanics.value?.effectDivisors?.[level]?.[duration];
-    if(!divisors)return [];
+    if(!divisors||!planningDurations(level,mechanics).includes(duration))return [];
     const known=new Set();
     for(const p of potions){
       const e=singleKnownEffect(p,level);
@@ -78,12 +82,13 @@
       const e=singleKnownEffect(p,query.level);if(!e)continue;
       const k=p.duration+'|'+e.type;if(!byKey.has(k))byKey.set(k,new Set());byKey.get(k).add(Number(e.value));
     }
-    const rows=[],durations=Object.keys(mechanics.value.effectDivisors[query.level]||{});
+    const rows=[],durations=planningDurations(query.level,mechanics);
     const calibration=mechanics.value.discoveryDurationModel,counts=calibration?.counts?.[query.level];
     const prior=calibration?.pseudocount??0;
     const mass=durations.reduce((sum,d)=>sum+(counts?Math.max(0,Number(counts[d])||0)+prior:1),0);
     const durationWeight=d=>mass>0?(counts?Math.max(0,Number(counts[d])||0)+prior:1)/mass:1/durations.length;
-    for(const [duration,divisors] of Object.entries(mechanics.value.effectDivisors[query.level]||{})){
+    for(const duration of durations){
+      const divisors=mechanics.value.effectDivisors[query.level][duration];
       if(query.duration!=='all'&&query.duration!==duration)continue;
       for(const type of ['concentration','efficiency','resistance'])if((query.type==='all'||type===query.type)&&divisors[type]>0)rows.push({duration,type,divisor:divisors[type],weight:durationWeight(duration)/Object.values(divisors).filter(d=>d>0).length,known:[...(byKey.get(duration+'|'+type)||[])].sort((a,b)=>a-b)});
     }
@@ -229,6 +234,6 @@
     for(const c of best)c.outcomes=coverage(c,scenes,true).outcomes;
     return {groups,candidates:best};
   }
-  const api={ordinaryOutcome,sequenceAvailability,missing,key,catalog,singleKnownEffect,exhaustedSingles,enumerationOptions,annotate,scenarios,coverage,compositions};
+  const api={planningDurations,ordinaryOutcome,sequenceAvailability,missing,key,catalog,singleKnownEffect,exhaustedSingles,enumerationOptions,annotate,scenarios,coverage,compositions};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.HpwfWantedPlanner=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

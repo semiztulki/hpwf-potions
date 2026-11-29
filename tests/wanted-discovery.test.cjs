@@ -21,7 +21,7 @@ test('range gaps and rounding boundaries do not create impossible targets',()=>{
 test('discovery and calculator use identical attainable ranges on each level',()=>{
  for(const level of [1,2,3]){
   const ranges=planner.valueRanges(level,ingredients,mechanics);
-  for(const duration of Object.keys(mechanics.value.effectDivisors[level])){
+  for(const duration of planner.planningDurations(level,mechanics)){
    for(const type of ['concentration','efficiency','resistance']){
     const rows=wanted.missing(ranges,mechanics,[],{level,duration,type});
     assert.ok(rows.length);
@@ -33,7 +33,7 @@ test('discovery and calculator use identical attainable ranges on each level',()
 function uiFixture(){
  const nodes=new Map(),events=new Map(),calls=[];
  const $=id=>{if(!nodes.has(id))nodes.set(id,{value:'',checked:false,innerHTML:'',dataset:{},setAttribute(name,value){this[name]=value;},addEventListener(){},requestSubmit(){calls.push('submit');}});return nodes.get(id);};
- const c={$,accessMode:'authenticated',adminState:{password:'test',writePassword:'test'},state:{mechanics:null,ingredients:[],potions:{},wanted:[]},document:{querySelectorAll(){return [];},querySelector(){return $('wantedOrderInfo');},addEventListener(type,fn){events.set(type,fn);}},openFunctionalTab:id=>calls.push(id),plannerDurations:()=>calls.push('durations'),plannerReset:()=>calls.push('reset')};
+ const c={$,esc:String,calculatorDurationLabels:mechanics.toxicity.durationLabels,HpwfWantedPlanner:wanted,fixtureMechanics:mechanics,accessMode:'authenticated',adminState:{password:'test',writePassword:'test'},state:{mechanics:null,ingredients:[],potions:{},wanted:[]},document:{querySelectorAll(){return [];},querySelector(){return $('wantedOrderInfo');},addEventListener(type,fn){events.set(type,fn);}},openFunctionalTab:id=>calls.push(id),plannerDurations:()=>calls.push('durations'),plannerReset:()=>calls.push('reset')};
  vm.createContext(c);vm.runInContext(fs.readFileSync(require.resolve('../wanted-ui.js'),'utf8'),c);
  return {c,$,calls,run:s=>vm.runInContext(s,c)};
 }
@@ -165,6 +165,10 @@ test('entering Wanted resets all filters and hides unused composition fields',()
  assert.equal($('wantedDurationField').hidden,false);assert.equal($('wantedTypeField').hidden,false);
  $('wantedMode').value='compositions';run('wantedControlLabels();');
  assert.equal($('wantedOrderField').hidden,false);
+ run('state.mechanics=fixtureMechanics');$('wantedLevel').value='2';run('wantedDurations()');
+ assert.ok(!$('wantedDuration').innerHTML.includes('value="1h"'));
+ $('wantedLevel').value='1';run('wantedDurations()');
+ assert.ok($('wantedDuration').innerHTML.includes('value="1h"'));
  const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
  assert.match(html,/<select id="wantedMode"><option value="compositions" selected>что смешивать<\/option><option value="targets">неизвестные зелья<\/option>/);
 

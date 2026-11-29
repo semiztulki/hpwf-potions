@@ -1,13 +1,17 @@
 (function(root){
   "use strict";
+  function planningDurations(level,mechanics){
+    const excluded=mechanics.value?.planningDurationExclusions?.[level]||[];
+    return Object.keys(mechanics.value?.effectDivisors?.[level]||{}).filter(d=>!excluded.includes(d));
+  }
   function target(query,mechanics){
     const {level,duration,type,value}=query;
     const divisor=mechanics.value?.effectDivisors?.[level]?.[duration]?.[type];
-    if(![1,2,3].includes(level)||!["concentration","efficiency","resistance"].includes(type)||!Number.isSafeInteger(value)||value<1||!Number.isFinite(divisor)||divisor<=0)throw new Error("Выбери уровень, длительность, вид эффекта и положительное целое значение.");
+    if(!planningDurations(level,mechanics).includes(duration)||![1,2,3].includes(level)||!["concentration","efficiency","resistance"].includes(type)||!Number.isSafeInteger(value)||value<1||!Number.isFinite(divisor)||divisor<=0)throw new Error("Выбери уровень, длительность, вид эффекта и положительное целое значение.");
     return {low:(value-1)*divisor,high:value*divisor,divisor};
   }
   function durationProbability(level,duration,mechanics){
-    const durations=Object.keys(mechanics.value?.effectDivisors?.[level]||{});
+    const durations=planningDurations(level,mechanics);
     if(!durations.includes(duration))return 0;
     const model=mechanics.value.discoveryDurationModel,counts=model?.counts?.[level],prior=model?.pseudocount??0;
     const weight=d=>counts?Math.max(0,Number(counts[d])||0)+prior:1;
@@ -93,6 +97,6 @@
     return candidates.filter(c=>(allowed.seasonal!==false||c.seasonalN===0)&&(allowed.veryRare!==false||c.rareN===0))
       .sort((a,b)=>(order==="chance"||order==="close")?(b.probability??0)-(a.probability??0)||rarity(a,b)||a.distance-b.distance:rarity(a,b)||a.distance-b.distance);
   }
-  const api={target,durationProbability,valueIntervalChance,groups,solve,rank,valueRanges,eachComposition};
+  const api={planningDurations,target,durationProbability,valueIntervalChance,groups,solve,rank,valueRanges,eachComposition};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.HpwfEffectPlanner=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

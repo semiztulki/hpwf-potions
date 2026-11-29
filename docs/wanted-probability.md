@@ -2,7 +2,7 @@
 
 This note is for maintainers; it is not UI copy.
 
-Duration weights use a frozen calibration of 2,986 distinct recorded sequences from
+Duration weights use 2,982 included sequences from a frozen calibration of 2,986 distinct recorded sequences from
 hpwf-potions-data commit 2365ee429115babee90a16a3148c43f181a7632f. Ordinary new-style
 potions and renamed single-positive-effect potions are pooled. Old-style, mana,
 custom/multiple-effect and explicitly scripted records are excluded from calibration.
@@ -12,6 +12,14 @@ half-count is applied only to supported durations. Level III supports one week, 
 and two months; the unconfirmed five-hour category is excluded from planning,
 calibration normalization, calculator/cauldron choices and toxicity references until
 an actual precedent is recorded.
+Planning policy also excludes one-hour level-II results. Their four sequences are
+removed from active calibration counts (retained as excludedCounts for provenance).
+Remaining level-II counts are 85 five-hour, 184 one-week and 809 one-month sequences.
+The exclusion is a user-selected planning assumption, not a claim that historical
+hourly records do not exist. Those potion records and all known sequence blockers
+remain intact. Historical value/toxicity references remain available outside the
+Wanted and target-effect planners. planningDurationExclusions is applied to both
+planners, their duration controls, direct targets and probability normalization.
 Weights are normalized across all supported durations before applying result filters.
 Effect types retain equal thirds. Actions change sequence identity, not ingredient
 value; this Wanted model does not shift duration weights by action level.

@@ -2,7 +2,7 @@
 const effectPlannerState={result:null,query:null,limit:12,revision:0};
 function plannerDurations(){
   const level=Number($("plannerLevel").value),previous=$("plannerDuration").value;
-  const options=Object.keys(state.mechanics?.value?.effectDivisors?.[level]||{});
+  const options=HpwfEffectPlanner.planningDurations(level,state.mechanics||{});
   $("plannerDuration").innerHTML=options.map(d=>'<option value="'+d+'">'+esc(calculatorDurationLabels[d]||d)+'</option>').join("");
   if(options.includes(previous))$("plannerDuration").value=previous;
 }

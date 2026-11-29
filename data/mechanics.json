@@ -152,7 +152,6 @@
           "1w": 863
         },
         "2": {
-          "1h": 4,
           "5h": 85,
           "1w": 184,
           "1mo": 809
@@ -165,8 +164,21 @@
       },
       "pseudocount": 0.5,
       "sourceCommit": "2365ee429115babee90a16a3148c43f181a7632f",
-      "sample": "2986 distinct known sequences; new-style and single-effect named potions; grouped by potion level, without action-level duration shifts",
-      "status": "empirical_recipe_sample"
+      "sample": "2982 included distinct known sequences; excludes 4 level-II one-hour sequences from original 2986; new-style and single-effect named potions; grouped by potion level, without action-level duration shifts",
+      "status": "empirical_recipe_sample",
+      "excludedCounts": {
+        "2": {
+          "1h": 4
+        }
+      }
+    },
+    "planningDurationExclusions": {
+      "2": [
+        "1h"
+      ],
+      "3": [
+        "5h"
+      ]
     }
   },
   "brewingExperience": [
