@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261127-no-filter-help1">
+  <link rel="stylesheet" href="style.css?v=20261129-menu1">
 </head>
 <body>
   <section id="accessScreen" class="portal-screen">
@@ -35,11 +35,12 @@
       <h1>Зельеварение</h1>
       <div class="access-note"><span id="homeAccessText"></span><button type="button" id="homeAuthAction" class="text-action"></button></div>
       <div class="home-links" aria-label="Разделы сайта">
-        <button type="button" data-home-anchor="moonStatus">Узнать, когда полнолуние</button>
         <button type="button" data-home-tab="potions" data-auth-only>Рецепты</button>
-        <button type="button" data-home-tab="test-brew" data-auth-only>Виртуальный котёл</button>
+        <button type="button" data-home-tab="wanted" data-auth-only hidden>Хочу сварить именное зелье</button>
         <button type="button" data-home-tab="effect-planner">Хочу сварить зелье с нужным эффектом</button>
+        <button type="button" data-home-tab="test-brew" data-auth-only>Виртуальный котёл</button>
         <button type="button" data-home-tab="ingredients">Каталог ингредиентов</button>
+        <button type="button" data-home-anchor="moonStatus">Узнать, когда полнолуние</button>
         <button type="button" data-home-anchor="valueCalculator">Калькулятор ценности</button>
         <button type="button" data-home-tab="mechanics">Советы и секреты</button>
       </div>
@@ -62,14 +63,14 @@
     </div>
   </header>
   <nav class="wrap tabs" aria-label="Разделы">
-    <button type="button" class="tab home-tab" id="stickyHomeButton">Главная</button>
+    <button type="button" class="tab home-tab" id="stickyHomeButton">Главное</button>
     <button class="tab" data-tab="potions" data-auth-only>Рецепты</button>
-    <button class="tab" data-tab="test-brew" data-auth-only>Виртуальный котёл</button>
+    <button class="tab" id="wantedNavButton" data-tab="wanted" data-auth-only hidden>Wanted</button>
     <button class="tab" data-tab="effect-planner">Хочу сварить</button>
+    <button class="tab" data-tab="test-brew" data-auth-only>Виртуальный котёл</button>
     <button class="tab active" data-tab="ingredients">Каталог ингредиентов</button>
     <button type="button" class="tab" data-home-anchor="valueCalculator">Калькулятор ценности</button>
     <button class="tab" data-tab="mechanics">Советы и секреты</button>
-    <button class="tab" id="wantedNavButton" data-tab="wanted" data-auth-only hidden>Wanted</button>
   </nav>
   <main class="wrap">
     <section id="ingredients" class="tab-panel active">
@@ -419,7 +420,7 @@
   </footer>
   </div>
   <script src="value-model.js?v=20261126-rare-spread1" defer></script>
-  <script src="app.js?v=20261128-wanted-probability1" defer></script>
+  <script src="app.js?v=20261129-menu1" defer></script>
   <script src="admin.js?v=20261127-no-filter-help1" defer></script>
   <script src="effect-planner.js?v=20261127-no-filter-help1" defer></script>
   <script src="effect-planner-ui.js?v=20261127-no-filter-help1" defer></script>
