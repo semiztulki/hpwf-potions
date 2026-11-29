@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261129-menu1">
+  <link rel="stylesheet" href="style.css?v=20261129-balanced-menu1">
 </head>
 <body>
   <section id="accessScreen" class="portal-screen">
@@ -63,7 +63,7 @@
     </div>
   </header>
   <nav class="wrap tabs" aria-label="Разделы">
-    <button type="button" class="tab home-tab" id="stickyHomeButton">Главное</button>
+    <button type="button" class="tab home-tab" id="stickyHomeButton">Главная</button>
     <button class="tab" data-tab="potions" data-auth-only>Рецепты</button>
     <button class="tab" id="wantedNavButton" data-tab="wanted" data-auth-only hidden>Wanted</button>
     <button class="tab" data-tab="effect-planner">Хочу сварить</button>
@@ -202,7 +202,7 @@
       <div id="plannerOutput" hidden>
         <p id="plannerTarget" class="callout"></p>
         <div class="planner-results-head"><h3>Сочетания типов ингредиентов <span id="plannerCount" class="count-pill"></span></h3><label class="field"><span>Показывать сначала</span><select id="plannerSort"><option value="rare">наименее редкие ингредиенты</option><option value="close">ближе к нужному диапазону</option></select></label></div>
-        <fieldset class="planner-filters"><legend>Можно использовать</legend><label><input id="plannerSeasonal" type="checkbox" checked> Сезонные</label><label><input id="plannerRare" type="checkbox" checked> Особо редкие</label></fieldset>
+        <fieldset class="planner-filters"><legend>Можно использовать</legend><label><input id="plannerSeasonal" type="checkbox" checked> Сезонные</label><label><input id="plannerRare" type="checkbox" checked> Особо редкие</label><label><input id="plannerNoMoon" type="checkbox"> не показывать Луну</label></fieldset>
         <div id="plannerCompositions" class="planner-compositions"></div>
         <button id="plannerMore" type="button" class="admin-secondary-btn" hidden>Показать ещё</button>
       </div>
@@ -423,7 +423,7 @@
   <script src="app.js?v=20261129-menu1" defer></script>
   <script src="admin.js?v=20261127-no-filter-help1" defer></script>
   <script src="effect-planner.js?v=20261127-no-filter-help1" defer></script>
-  <script src="effect-planner-ui.js?v=20261127-no-filter-help1" defer></script>
+  <script src="effect-planner-ui.js?v=20261129-moon-filter1" defer></script>
   <script src="wanted-planner.js?v=20261128-wanted-threshold1" defer></script>
   <script src="wanted-ui.js?v=20261128-wanted-probability1" defer></script>
   <script src="editing.js?v=20261127-no-filter-help1" defer></script>

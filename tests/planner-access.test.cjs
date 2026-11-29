@@ -71,3 +71,26 @@ test('potions with recipes come before catalogue-only matches and empty sequence
  assert.equal((html.match(/private-recipe/g)||[]).length,1);
  assert.match(html,/Рецепт ещё не добавлен/);
 });
+
+test('no-Moon filter updates composition count and restores Moon variants when cleared',()=>{
+ const {node,run}=fixture();
+ run(`function plural(){return 'ингредиент';}
+ effectPlannerState.result={groups:[],candidates:[
+ {counts:[],count:1,rareN:0,seasonalN:0,distance:0,moon:false,base:100,minimum:85,maximum:115,from:1,to:2},
+ {counts:[],count:1,rareN:0,seasonalN:0,distance:1,moon:true,base:325,minimum:85,maximum:565,from:1,to:6}
+ ]};effectPlannerState.query={};`);
+ node('plannerNoMoon').checked=false;run('plannerRender();');
+ assert.equal(node('plannerCount').textContent,'2');
+ assert.match(node('plannerCompositions').innerHTML,/full-moon\.png/);
+ node('plannerNoMoon').checked=true;run('plannerRender();');
+ assert.equal(node('plannerCount').textContent,'1');
+ assert.doesNotMatch(node('plannerCompositions').innerHTML,/full-moon\.png/);
+ node('plannerNoMoon').checked=false;run('plannerRender();');
+ assert.equal(node('plannerCount').textContent,'2');
+ assert.match(node('plannerCompositions').innerHTML,/full-moon\.png/);
+ run('effectPlannerState.result.candidates=effectPlannerState.result.candidates.filter(c=>c.moon);');
+ node('plannerNoMoon').checked=true;run('plannerRender();');
+ assert.equal(node('plannerCount').textContent,'0');
+ assert.match(node('plannerCompositions').innerHTML,/Подходящих составов нет/);
+ assert.equal(node('plannerMore').hidden,true);
+});

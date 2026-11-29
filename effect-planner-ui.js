@@ -14,7 +14,8 @@ function plannerGroupTile(group,count){
 }
 function plannerRender(){
   const result=effectPlannerState.result,q=effectPlannerState.query;if(!result)return;
-  const sorted=HpwfEffectPlanner.rank(result.candidates,$("plannerSort").value,{seasonal:$("plannerSeasonal").checked,veryRare:$("plannerRare").checked});
+  const candidates=$("plannerNoMoon").checked?result.candidates.filter(c=>!c.moon):result.candidates;
+  const sorted=HpwfEffectPlanner.rank(candidates,$("plannerSort").value,{seasonal:$("plannerSeasonal").checked,veryRare:$("plannerRare").checked});
   $("plannerCount").textContent=fmt(sorted.length);
   $("plannerCompositions").innerHTML=sorted.slice(0,effectPlannerState.limit).map(c=>'<article class="panel planner-option"><div class="planner-option-head"><h3>'+c.count+' '+plural(c.count,"ингредиент","ингредиента","ингредиентов")+'</h3><span class="meta">'+(c.rareN?'Особо редких: '+c.rareN:'Без особо редких')+'</span></div><div class="planner-groups">'+result.groups.map((g,i)=>c.counts[i]?plannerGroupTile(g,c.counts[i]):"").join("")+(c.moon?plannerMoonTile():'')+'</div><p class="planner-value">Ценность: '+fmt(Math.round(c.base))+' <span class="meta">('+fmt(Math.round(c.minimum))+'–'+fmt(Math.round(c.maximum))+')</span></p><p class="potion-effect">Значение эффекта: '+c.from+'–'+c.to+'</p></article>').join("");
   if(!sorted.length)$("plannerCompositions").innerHTML='<div class="panel empty-state">Подходящих составов нет. Попробуй изменить фильтры или параметры зелья.</div>';
@@ -42,7 +43,7 @@ function plannerReset(){
 function initEffectPlanner(){
   $("plannerLevel").addEventListener("change",()=>{plannerDurations();plannerReset();});
   for(const id of ["plannerDuration","plannerType","plannerValue"])$(id).addEventListener("input",plannerReset);
-  for(const id of ["plannerSort","plannerSeasonal","plannerRare"])$(id).addEventListener("change",()=>{effectPlannerState.limit=12;plannerRender();});
+  for(const id of ["plannerSort","plannerSeasonal","plannerRare","plannerNoMoon"])$(id).addEventListener("change",()=>{effectPlannerState.limit=12;plannerRender();});
   $("plannerMore").addEventListener("click",()=>{effectPlannerState.limit+=12;plannerRender();});
   $("plannerForm").addEventListener("submit",event=>{
     event.preventDefault();plannerReset();
