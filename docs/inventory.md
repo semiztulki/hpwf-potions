@@ -8,6 +8,12 @@ The static JavaScript is public; this is not a separate user-account permission 
 The parser recognizes integer amounts and exact catalogue names after normalization
 of case, whitespace and ё/е. Duplicate rows are summed and reported. Unknown entries
 and malformed quantities are reported and excluded, rather than guessed.
+The same field accepts both cauldron lists and ingredient tables. Markdown and
+tab-separated tables are mapped by the headers «Название» and «У вас», so numbers
+in descriptions, levels, image URLs or assimilation times never become quantities.
+Zero quantities are retained. Rich browser clipboard tables are converted locally
+from detached template cells to tab-separated text; no clipboard HTML is inserted
+into the page. A pasted table replaces the previous snapshot in the field.
 Three quest ingredients are overlaid only for this tool: Тыквенное семечко (I),
 Паучий шёлк (II), Призрачная роса (III). They inherit the same-level seasonal
 group power; the shared catalogue, saved potions and recipes remain unchanged.

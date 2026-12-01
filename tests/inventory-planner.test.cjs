@@ -14,6 +14,36 @@ test('invalid amounts and zero stock cannot create ingredients',()=>{
   assert.equal(parsed.stock['ing-012'],0);assert.equal(parsed.issues.length,6);
   assert.deepEqual(inventory.parse('',ingredients).stock,{});
 });
+test('Markdown inventory tables use the named stock column and ignore image links and numeric metadata',()=>{
+  const text=`**Ингредиенты**
+| | Название | Описание | Уровень | Усвоение | У вас |
+|---|---|---|---|---|---|
+| [Аконит](https://example.com/9001.png) | **Аконит**<br> | Для зелий 1-го уровня | 1 | 30 секунд | 3<br> |
+| [Мята](https://example.com/2002.png) | **Мята**<br> | Для зелий 2-го уровня | 2 | 45 секунд | 0<br> |
+| [Шёлк](https://example.com/638.png) | **Паучий шелк**<br> | Для зелий 2-го уровня | 2 | 30 секунд | 2<br> |`;
+  const parsed=inventory.parse(text,ingredients);
+  assert.deepEqual(parsed.stock,{'ing-001':3,'ing-012':0,'inventory-spider-silk':2});
+  assert.deepEqual(parsed.issues,[]);assert.deepEqual(parsed.duplicates,[]);
+});
+test('browser text tables support empty image columns, reordered columns and thousands separators',()=>{
+  const copied='Ингредиенты\n\tНазвание\tОписание\tУровень\tУсвоение\tУ вас\n\tМята\tДля зелий 2-го уровня\t2\t30 секунд\t1\u00a0000\n\tПризрачная роса\t3-го уровня\t3\t30 секунд\t0';
+  assert.deepEqual(inventory.parse(copied,ingredients).stock,{'ing-012':1000,'inventory-ghost-dew':0});
+  const reordered='| У вас | Усвоение | Название | Уровень |\n|---:|---|---|---|\n| 4 | 45 секунд | **Кленовый листок** | 1 |';
+  assert.deepEqual(inventory.parse(reordered,ingredients).stock,{'ing-006':4});
+});
+test('all catalogue and quest ingredients give identical results in table and cauldron formats',()=>{
+  const quantities=ingredients.map((i,index)=>index%5);
+  const table='| | Название | Описание | Уровень | Усвоение | У вас |\n|---|---|---|---|---|---|\n'+ingredients.map((i,index)=>'| [image](https://example.com/1234.png) | **'+i.name+'**<br> | 9999 произвольное описание | '+i.level+' | 30 секунд | '+quantities[index]+'<br> |').join('\n');
+  const cauldron='Ингредиенты:\n'+ingredients.map((i,index)=>quantities[index]+i.name).join('\n');
+  const fromTable=inventory.parse(table,ingredients),fromCauldron=inventory.parse(cauldron,ingredients);
+  assert.deepEqual(fromTable,fromCauldron);assert.equal(Object.keys(fromTable.stock).length,36);
+});
+test('missing or invalid stock cells never borrow level or assimilation numbers',()=>{
+  const table='Название\tОписание\tУровень\tУсвоение\tУ вас\nАконит\tПервый уровень\t1\t30 секунд\t\nМята\tВторой уровень\t2\t45 секунд\t-1\nЧеснок\tВторой уровень\t2\t30 секунд\t1.5\nБелладонна\tТретий уровень\t3\t30 секунд\t9007199254740992\nНеизвестный компонент\tОписание\t3\t30 секунд\t2';
+  const parsed=inventory.parse(table,ingredients);
+  assert.deepEqual(parsed.stock,{});assert.equal(parsed.issues.length,5);
+  assert.equal(parsed.issues.filter(x=>x.unknown).length,1);
+});
 test('quest additions are seasonal at their own levels without modifying the global catalogue',()=>{
   const before=JSON.stringify(base),extended=inventory.withSeasonalExtras(base);
   const parsed=inventory.parse('2Тыквенное семечко\n3Паучий шёлк\n4Призрачная роса',extended);

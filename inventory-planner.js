@@ -13,9 +13,57 @@
     }
     return result;
   }
+  function cleanCell(value){
+    return String(value).replace(/<br\s*\/?\s*>/gi,' ').replace(/<[^>]*>/g,'')
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/[*_`]/g,'')
+      .replace(/&nbsp;|&#160;|&#xa0;/gi,' ').replace(/&amp;/gi,'&')
+      .replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'")
+      .replace(/[\u200b-\u200d\ufeff]/g,'').replace(/\s+/g,' ').trim();
+  }
+  function tableRows(text){
+    const lines=String(text).split(/\r?\n/),entries=[],issues=[];
+    let columns=null,delimiter=null;
+    function cells(line,separator){
+      const result=separator==='\t'?line.split('\t'):line.trim().split(/(?<!\\)\|/);
+      if(separator==='|'){
+        if(result[0].trim()==='')result.shift();
+        if(result.at(-1)?.trim()==='')result.pop();
+      }
+      return result.map(cleanCell);
+    }
+    for(const line of lines){
+      const separator=line.includes('\t')?'\t':line.includes('|')?'|':null;
+      if(!separator)continue;
+      const row=cells(line,separator),headers=row.map(norm);
+      const name=headers.indexOf('название'),quantity=headers.indexOf('у вас');
+      if(name>=0&&quantity>=0){columns={name,quantity};delimiter=separator;continue;}
+      if(!columns||separator!==delimiter||row.every(c=>!c||/^:?-+:?$/.test(c)))continue;
+      const rawName=row[columns.name],amount=row[columns.quantity];
+      if(!rawName||amount==null||!/^\d[\d ]*(?:\s*шт\.?)?$/.test(amount)){
+        issues.push({raw:[rawName||'Строка таблицы',amount].filter(x=>x!=null).join(' — ')});continue;
+      }
+      const count=Number(amount.replace(/\s|шт\.?/g,''));
+      if(!Number.isSafeInteger(count)||count<0){issues.push({raw:rawName+' — '+amount});continue;}
+      entries.push({quantity:count,name:norm(rawName),raw:rawName});
+    }
+    return columns?{entries,issues}:null;
+  }
   function parse(text,ingredients){
     const stock={},issues=[],duplicates=[],names=new Map(ingredients.map(i=>[norm(i.name),i]));
     if(String(text).length>30000)return {stock,issues:[{raw:'Слишком длинный текст: не более 30 000 символов.'}],duplicates};
+    function add(part){
+      const ingredient=names.get(part.name);
+      if(!ingredient){issues.push({raw:part.raw,quantity:part.quantity,unknown:true});return;}
+      const old=stock[ingredient.id]||0;
+      if(!Number.isSafeInteger(old+part.quantity)){issues.push({raw:part.raw});return;}
+      if(Object.hasOwn(stock,ingredient.id))duplicates.push(ingredient.name);
+      stock[ingredient.id]=old+part.quantity;
+    }
+    const table=tableRows(text);
+    if(table){
+      issues.push(...table.issues);table.entries.forEach(add);
+      return {stock,issues,duplicates:[...new Set(duplicates)]};
+    }
     const source=String(text).replace(/ингредиенты\s*:?/gi,'').split(/действия\s*:/i)[0];
     for(const raw of source.split(/\r?\n/)){
       const line=raw.trim();if(!line)continue;
@@ -31,14 +79,7 @@
         parts.push({quantity,name,raw:match[2].trim()});at=pattern.lastIndex;
       }
       if(!valid){issues.push({raw:line});continue;}
-      for(const part of parts){
-        const ingredient=names.get(part.name);
-        if(!ingredient){issues.push({raw:part.raw,quantity:part.quantity,unknown:true});continue;}
-        const old=stock[ingredient.id]||0;
-        if(!Number.isSafeInteger(old+part.quantity)){issues.push({raw:part.raw});continue;}
-        if(Object.hasOwn(stock,ingredient.id))duplicates.push(ingredient.name);
-        stock[ingredient.id]=old+part.quantity;
-      }
+      parts.forEach(add);
     }
     return {stock,issues,duplicates:[...new Set(duplicates)]};
   }
@@ -102,6 +143,6 @@
     }
     return best;
   }
-  const api={withSeasonalExtras,parse,summary,signature,recipeFinder,solve};
+  const api={withSeasonalExtras,tableRows,parse,summary,signature,recipeFinder,solve};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.HpwfInventoryPlanner=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

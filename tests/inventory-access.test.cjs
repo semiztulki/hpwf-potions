@@ -9,7 +9,8 @@ function fixture(){
         get textContent(){return text;},set textContent(v){text=v;html=v;},
         get innerHTML(){return html;},set innerHTML(v){html=v;text=v;},
         classList:{add(x){classes.add(x);},remove(x){classes.delete(x);},contains(x){return classes.has(x);}},
-        addEventListener(type,fn){this.handlers[type]=fn;}
+        addEventListener(type,fn){this.handlers[type]=fn;},
+        dispatchEvent(event){this.handlers[event.type]?.(event);}
       });
     }
     return nodes.get(id);
@@ -21,7 +22,7 @@ function fixture(){
   };
   const setTimeout=fn=>{const id=++timerId;timers.set(id,fn);return id;},clearTimeout=id=>timers.delete(id);
   const context={document,window:{scrollTo(){},setTimeout},setTimeout,clearTimeout,
-    CustomEvent:function(type){this.type=type;},adminState:{password:'',writePassword:''},
+    CustomEvent:function(type){this.type=type;},Event:function(type){this.type=type;},adminState:{password:'',writePassword:''},
     HpwfInventoryPlanner:require('../inventory-planner.js'),HpwfEffectPlanner:require('../effect-planner.js'),HpwfWantedPlanner:require('../wanted-planner.js'),
     fixtureIngredients:require('../data/ingredients.json'),fixtureActions:require('../data/actions.json'),fixtureMechanics:require('../data/mechanics.json'),
     calculatorDurationLabels:require('../data/mechanics.json').toxicity.durationLabels,
@@ -66,7 +67,7 @@ test('quest names render as available choices, while unknown input is escaped an
   assert.match(node('inventoryIssues').innerHTML,/&lt;img/);
   const ui=fs.readFileSync(require.resolve('../inventory-ui.js'),'utf8');
   assert.doesNotMatch(ui,/localStorage|sessionStorage|fetch\(/);
-  assert.doesNotMatch(ui,/data-inventory-copy|clipboard|Скопировать рецепт/);
+  assert.doesNotMatch(ui,/data-inventory-copy|navigator\.clipboard|writeText|Скопировать рецепт/);
 });
 test('both menus place inventory last and keep it hidden before authentication',()=>{
   const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
@@ -102,4 +103,31 @@ test('cards show interchangeable ingredient choices and group quantities instead
   assert.match(html,/Кленовый листок — 4 шт\./);
   assert.match(html,/Любые ингредиенты указанных групп/);
   assert.doesNotMatch(html,/recipe-sequence|data-inventory-copy|Скопировать/);
+});
+test('a plain copied table replaces the snapshot while cauldron pastes retain normal input behavior',()=>{
+  const {run,node,context,flush}=fixture();
+  run("accessMode='authenticated';adminState.password='database-test';adminState.writePassword='editor-test';inventoryAuthChanged();");
+  node('inventoryInput').value='100Мята';
+  let prevented=false;
+  context.pasteEvent={clipboardData:{getData(type){return type==='text/plain'?'Название\tУровень\tУсвоение\tУ вас\nМята\t2\t30 секунд\t0':'';}},preventDefault(){prevented=true;}};
+  run('inventoryPaste(pasteEvent)');flush();
+  assert.equal(prevented,true);assert.equal(run("inventoryState.parsed.stock['ing-012']"),0);
+  prevented=false;context.pasteEvent.clipboardData.getData=type=>type==='text/plain'?'3Мята':'';
+  run('inventoryPaste(pasteEvent)');assert.equal(prevented,false);
+});
+test('rich browser tables use cell text and never insert clipboard HTML into the page',()=>{
+  const {run,node,context,flush}=fixture();
+  run("accessMode='authenticated';adminState.password='database-test';adminState.writePassword='editor-test';inventoryAuthChanged();");
+  const rows=[['','Название','Описание','Уровень','Усвоение','У вас'],['Мята','Мята','Для зелий 2-го уровня','2','30 секунд','3'],['Роса','Призрачная роса','Сезонный 3-го уровня','3','30 секунд','0']];
+  let captured='',prevented=false;
+  context.document.createElement=tag=>{
+    assert.equal(tag,'template');
+    return {set innerHTML(html){captured=html;},content:{querySelectorAll(selector){assert.equal(selector,'table');return [{querySelectorAll(){return rows.map(cells=>({children:cells.map(textContent=>({tagName:'TD',textContent}))}));}}];}}};
+  };
+  context.pasteEvent={clipboardData:{getData(type){return type==='text/html'?'<table><tr><td>clipboard fixture</td></tr></table>':'Мята\n2\n30 секунд\n3';}},preventDefault(){prevented=true;}};
+  run('inventoryPaste(pasteEvent)');flush();
+  assert.equal(prevented,true);assert.ok(captured.startsWith('<table>'));
+  assert.equal(run("inventoryState.parsed.stock['ing-012']"),3);
+  assert.equal(run("inventoryState.parsed.stock['inventory-ghost-dew']"),0);
+  assert.doesNotMatch(node('inventoryInput').value,/<table|<tr/);
 });

@@ -53,7 +53,27 @@ function inventoryCalculate(){
     }catch(error){$('inventoryStatus').textContent='Не удалось выполнить расчёт. Проверь запасы и повтори попытку.';}
   },0);
 }
+function inventoryPaste(event){
+  if(!inventoryEditorAccess())return;
+  let text=event.clipboardData?.getData('text/plain')||'';
+  const html=event.clipboardData?.getData('text/html')||'';
+  if(html&&html.length<=500000){
+    // Detached template contents are never inserted into the live document.
+    const template=document.createElement('template');template.innerHTML=html;
+    for(const table of template.content.querySelectorAll('table')){
+      const rows=Array.from(table.querySelectorAll('tr'),row=>Array.from(row.children)
+        .filter(cell=>['TH','TD'].includes(cell.tagName))
+        .map(cell=>cell.textContent.replace(/\s+/g,' ').trim()).join('\t')).join('\n');
+      if(HpwfInventoryPlanner.tableRows(rows)){text=rows;break;}
+    }
+  }
+  if(text.length>30000){event.preventDefault();$('inventoryStatus').textContent='Слишком длинный текст: не более 30 000 символов.';return;}
+  if(!HpwfInventoryPlanner.tableRows(text))return;
+  event.preventDefault();$('inventoryInput').value=text;
+  $('inventoryInput').dispatchEvent(new Event('input',{bubbles:true}));
+}
 $('inventoryForm').addEventListener('submit',event=>{event.preventDefault();inventoryCalculate();});
+$('inventoryInput').addEventListener('paste',inventoryPaste);
 $('inventoryInput').addEventListener('input',()=>{
   clearTimeout(inventoryState.timer);inventoryState.revision++;inventoryState.candidates=[];$('inventoryCards').innerHTML='';$('inventoryStatus').textContent='';
   inventoryState.timer=setTimeout(inventoryParse,180);

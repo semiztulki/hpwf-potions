@@ -415,8 +415,8 @@
     <section id="inventory" class="tab-panel" data-editor-only hidden>
       <div class="section-heading"><div><p class="eyebrow">Личная кладовая</p><h2>Инвентаризация кладовой</h2></div></div>
       <form id="inventoryForm" class="panel inventory-form">
-        <label class="field" for="inventoryInput"><span>Запасы ингредиентов</span><textarea id="inventoryInput" rows="9" maxlength="30000" spellcheck="false" placeholder="Ингредиенты:&#10;3Соцветия вербены&#10;2Соцветия папоротника"></textarea></label>
-        <p class="meta">Скопируй список начиная со слова «Ингредиенты». Количество может стоять вплотную к названию. Повторные строки суммируются.</p>
+        <label class="field" for="inventoryInput"><span>Запасы ингредиентов</span><textarea id="inventoryInput" rows="9" maxlength="30000" spellcheck="false" placeholder="Вставь таблицу со столбцом «У вас» или список из котла:&#10;Ингредиенты:&#10;3Соцветия вербены&#10;2Соцветия папоротника"></textarea></label>
+        <p class="meta">Можно вставить список из котла или таблицу ингредиентов с заголовками «Название» и «У вас». Формат распознаётся автоматически. Количество в списке может стоять вплотную к названию. Повторные строки суммируются.</p>
         <div id="inventorySummary" aria-live="polite"></div>
         <div id="inventoryIssues" class="inventory-issues" aria-live="polite"></div>
         <div class="planner-fields inventory-filters">
@@ -447,8 +447,8 @@
   <script src="wanted-planner.js?v=20261129-exclude-l2-hour1" defer></script>
   <script src="wanted-ui.js?v=20261129-exclude-l2-hour1" defer></script>
   <script src="editing.js?v=20261129-duration-chance-menu3" defer></script>
-  <script src="inventory-planner.js?v=20261201-inventory1" defer></script>
-  <script src="inventory-ui.js?v=20261201-inventory3" defer></script>
+  <script src="inventory-planner.js?v=20261201-inventory-table1" defer></script>
+  <script src="inventory-ui.js?v=20261201-inventory-table1" defer></script>
 </body>
 </html>
 
