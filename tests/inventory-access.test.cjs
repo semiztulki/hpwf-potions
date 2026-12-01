@@ -55,7 +55,7 @@ test('editor logout clears input, parsed stock, rendered recipes and pending cal
   for(const id of ['inventoryInput','inventoryCards','inventorySummary','inventoryIssues'])assert.equal(node(id)[id==='inventoryInput'?'value':'innerHTML'],'');
   assert.equal(run('inventoryState.parsed'),null);assert.equal(run('inventoryState.candidates.length'),0);
 });
-test('quest names render and copy as names, while unknown input is escaped and stock stays in memory',()=>{
+test('quest names render as available choices, while unknown input is escaped and stock stays in memory',()=>{
   const {run,node,flush}=fixture();
   run("accessMode='authenticated';adminState.password='database-test';adminState.writePassword='editor-test';inventoryAuthChanged();");
   node('inventoryLevel').value='2';node('inventoryMoon').value='without';node('inventoryRarity').value='seasonal';
@@ -66,6 +66,7 @@ test('quest names render and copy as names, while unknown input is escaped and s
   assert.match(node('inventoryIssues').innerHTML,/&lt;img/);
   const ui=fs.readFileSync(require.resolve('../inventory-ui.js'),'utf8');
   assert.doesNotMatch(ui,/localStorage|sessionStorage|fetch\(/);
+  assert.doesNotMatch(ui,/data-inventory-copy|clipboard|Скопировать рецепт/);
 });
 test('both menus place inventory last and keep it hidden before authentication',()=>{
   const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
@@ -83,4 +84,22 @@ test('returning to inventory recomputes recipes after new discoveries in the edi
   run("state.recipes.new=[{sequence:inventoryState.candidates[0].sequence}];openFunctionalTab('ingredients');openFunctionalTab('inventory');");flush();
   const next=run('HpwfInventoryPlanner.signature(inventoryState.candidates[0].sequence)');
   assert.notEqual(next,previous);
+});
+test('cards show interchangeable ingredient choices and group quantities instead of a fixed recipe',()=>{
+  const {run,node}=fixture();
+  run("accessMode='authenticated';adminState.password='database-test';adminState.writePassword='editor-test';inventoryAuthChanged();");
+  node('inventoryInput').value='3Аконит\n4Соцветия вербены\n4Кленовый листок\n1Перо гиппогрифа';
+  run(`inventoryParse();
+    inventoryState.candidates=[{level:1,probability:.4,minimum:7000,maximum:7500,moon:false,outcomes:[],
+      groups:HpwfEffectPlanner.groups(inventoryIngredients().filter(i=>inventoryState.parsed.stock[i.id]>0),1),
+      counts:[2,3,1],sequence:[{type:'ingredient',ref:'ing-001'}]}];
+    inventoryRender();`);
+  const html=node('inventoryCards').innerHTML;
+  assert.match(html,/обычные — нужно 2 шт\./);
+  assert.match(html,/сезонные — нужно 3 шт\./);
+  assert.match(html,/особо редкие — нужно 1 шт\./);
+  assert.match(html,/Аконит — 3 шт\.; Соцветия вербены — 4 шт\./);
+  assert.match(html,/Кленовый листок — 4 шт\./);
+  assert.match(html,/Любые ингредиенты указанных групп/);
+  assert.doesNotMatch(html,/recipe-sequence|data-inventory-copy|Скопировать/);
 });

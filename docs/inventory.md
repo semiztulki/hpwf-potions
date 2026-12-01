@@ -15,14 +15,18 @@ group power; the shared catalogue, saved potions and recipes remain unchanged.
 Enumeration uses the existing value ranges and empirical duration/effect priors.
 Group quantities are capped by stock and candidate recipes are checked against
 concrete per-ingredient amounts. Each card is a separate alternative, not a batch
-plan. Its sequence must be absent from every loaded recipe category. The recipe
-finder explores legal ingredient/action/Moon sequences, including the end of
+plan. Cards show required group counts, with all available ingredient names and
+amounts as interchangeable choices. They do not prescribe a sequence and have no
+copy-recipe action. An internal witness sequence must be absent from every loaded
+recipe category, proving that the group composition is not exhausted. This does
+not mean every possible substitution is unrecorded. The recipe finder explores
+legal ingredient/action/Moon sequences, including the end of
 brewing on ingredient eleven. Fully exhausted stock-specific compositions are skipped.
 
 Ranking uses Wanted effect-novelty coverage, excluding known ordinary and named
 single-effect outcomes. Unlike random choice from an entire group composition,
-the presented sequence is deliberately unrecorded, so no fraction for already
-recorded sequences is multiplied into this estimate. The result remains a working
+the estimate is for deliberately choosing an unrecorded variant, so no fraction
+for already recorded sequences is multiplied into it. The result remains a working
 model, not a measured chance of earning a personal name. Action-based changes in
 duration priors are not modeled, consistently with the current Wanted model.
 

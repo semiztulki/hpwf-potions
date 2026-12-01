@@ -23,10 +23,18 @@ function inventoryParse(){
   if(parsed.duplicates.length)$('inventoryIssues').innerHTML+='<p>Повторные строки суммированы: '+parsed.duplicates.map(esc).join(', ')+'.</p>';
   return parsed;
 }
+function inventoryGroupChoices(candidate){
+  const rarity={common:'обычные',seasonal:'сезонные',very_rare:'особо редкие'},stock=inventoryState.parsed?.stock||{};
+  return '<details class="inventory-details"><summary>Что можно выбрать из запасов</summary>'+candidate.groups.map((group,index)=>{
+    const count=candidate.counts[index];if(!count)return '';
+    const choices=group.ingredients.filter(i=>(stock[i.id]||0)>0).map(i=>esc(i.name)+' — '+fmt(stock[i.id])+' шт.').join('; ');
+    return '<p><strong>'+group.level+' уровень · '+rarity[group.rarity]+' — нужно '+count+' шт.</strong><br>'+choices+'</p>';
+  }).join('')+'</details>';
+}
 function inventoryRender(){
   if(!inventoryEditorAccess())return;
   const percent=p=>p<.0001?'менее 0,01%':new Intl.NumberFormat('ru-RU',{style:'percent',maximumFractionDigits:2}).format(p);
-  $('inventoryCards').innerHTML=inventoryState.candidates.map((c,index)=>'<article class="panel inventory-card"><h3>'+c.level+' уровень · шанс нового результата ≈'+percent(c.probability)+'</h3><div class="planner-groups">'+c.groups.map((g,j)=>c.counts[j]?plannerGroupTile(g,c.counts[j]):'').join('')+(c.moon?plannerMoonTile():'')+'</div><p class="meta">Ценность: '+fmt(Math.round(c.minimum))+'–'+fmt(Math.round(c.maximum))+'</p><div class="recipe-sequence">'+recipeItems({sequence:c.sequence},inventoryIngredients())+'</div><button type="button" class="admin-secondary-btn" data-inventory-copy="'+index+'">Скопировать рецепт</button><p class="meta">Запасов хватит на одну такую варку.</p><details><summary>Возможные новые результаты</summary>'+c.outcomes.map(o=>'<p><strong>'+esc(calculatorDurationLabels[o.duration])+' · '+esc(effectLabels[o.type])+'</strong>: '+o.gaps.map(([a,b])=>a===b?a:a+'–'+b).join(', ')+(o.type==='efficiency'?'%':'')+'</p>').join('')+'</details></article>').join('')||'<div class="panel empty-state">Из этих запасов с выбранными фильтрами подходящих составов не найдено.</div>';
+  $('inventoryCards').innerHTML=inventoryState.candidates.map(c=>'<article class="panel inventory-card"><h3>'+c.level+' уровень · шанс нового результата ≈'+percent(c.probability)+'</h3><div class="planner-groups">'+c.groups.map((g,j)=>c.counts[j]?plannerGroupTile(g,c.counts[j]):'').join('')+(c.moon?plannerMoonTile():'')+'</div><p class="meta">Любые ингредиенты указанных групп. Можно сочетать разные и повторять один — в пределах запасов.</p>'+inventoryGroupChoices(c)+'<p class="meta">Ценность: '+fmt(Math.round(c.minimum))+'–'+fmt(Math.round(c.maximum))+'</p><details><summary>Возможные новые результаты</summary>'+c.outcomes.map(o=>'<p><strong>'+esc(calculatorDurationLabels[o.duration])+' · '+esc(effectLabels[o.type])+'</strong>: '+o.gaps.map(([a,b])=>a===b?a:a+'–'+b).join(', ')+(o.type==='efficiency'?'%':'')+'</p>').join('')+'</details></article>').join('')||'<div class="panel empty-state">Из этих запасов с выбранными фильтрами подходящих составов не найдено.</div>';
 }
 function inventoryCalculate(){
   if(!inventoryEditorAccess())return;
@@ -54,13 +62,6 @@ for(const id of ['inventoryLevel','inventoryRarity','inventoryMoon'])$(id).addEv
 $('inventoryClear').addEventListener('click',()=>{
   clearTimeout(inventoryState.timer);inventoryState.revision++;inventoryState.parsed=null;inventoryState.candidates=[];$('inventoryInput').value='';
   for(const id of ['inventorySummary','inventoryIssues','inventoryCards','inventoryStatus'])$(id).textContent='';
-});
-$('inventoryCards').addEventListener('click',async event=>{
-  const button=event.target.closest('[data-inventory-copy]');if(!button||!inventoryEditorAccess())return;
-  const c=inventoryState.candidates[Number(button.dataset.inventoryCopy)];if(!c)return;
-  const refs=new Map([...inventoryIngredients(),...state.actions].map(i=>[i.id,i.name]));
-  try{await navigator.clipboard.writeText(c.sequence.map(x=>refs.get(x.ref)).join(' + '));if(inventoryEditorAccess())$('inventoryStatus').textContent='Рецепт скопирован.';}
-  catch(error){if(inventoryEditorAccess())$('inventoryStatus').textContent='Не удалось скопировать автоматически. Можно выделить текст рецепта на карточке.';}
 });
 document.addEventListener('hpwf:access-changed',()=>{
   inventoryAuthChanged();
