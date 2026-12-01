@@ -44,6 +44,30 @@ test('missing or invalid stock cells never borrow level or assimilation numbers'
   assert.deepEqual(parsed.stock,{});assert.equal(parsed.issues.length,5);
   assert.equal(parsed.issues.filter(x=>x.unknown).length,1);
 });
+test('browser copy with stacked cells and duplicated image labels uses stock after seconds',()=>{
+  const text='Ингредиенты\nНазвание Описание Уровень Усвоение У вас\nАконит\nАконит\nИнгредиент для зелий 1-го уровня.\n1\n30 секунд\n3\nВоронец колосистый\nВоронец колосистый\nИнгредиент для зелий 1-го уровня.\n1\n30 секунд\n0\nСоцветия вербены\nСоцветия вербены\nИнгредиент для зелий 1-го уровня.\n1\n30 секунд\n4\nПаучий шелк\nПаучий шелк\nРедкий сезонный ингредиент 2-го уровня\n2\n30 секунд\n1';
+  const parsed=inventory.parse(text,ingredients);
+  assert.deepEqual(parsed.stock,{'ing-001':3,'ing-002':0,'ing-003':4,'inventory-spider-silk':1});
+  assert.deepEqual(parsed.issues,[]);assert.deepEqual(parsed.duplicates,[]);
+  assert.deepEqual(inventory.parse(text.replaceAll('\n',' '),ingredients),parsed);
+  assert.deepEqual(inventory.parse(text.replace('Название Описание Уровень Усвоение У вас','Название\tОписание\tУровень\tУсвоение\tУ вас'),ingredients),parsed);
+});
+test('all 36 stacked browser records match cauldron stocks, including zeros and rare descriptions',()=>{
+  const quantities=ingredients.map((i,index)=>index%4);
+  const text='Название Описание Уровень Усвоение У вас\n'+ingredients.map((i,index)=>{
+    const description=i.rarity==='common'?'Ингредиент для зелий '+i.level+'-го уровня.':i.rarity==='seasonal'?'Редкий сезонный ингредиент '+i.level+'-го уровня':'Особо редкий магический ингредиент для зельеварения '+['I','II','III'][i.level-1]+'-го уровня.';
+    return [i.name,i.name,description,i.level,i.rarity==='very_rare'?'45 секунд':'30 секунд',quantities[index]].join('\n');
+  }).join('\n');
+  const cauldron='Ингредиенты:\n'+ingredients.map((i,index)=>quantities[index]+i.name).join('\n');
+  assert.deepEqual(inventory.parse(text,ingredients),inventory.parse(cauldron,ingredients));
+});
+test('missing, negative and fractional stacked quantities never become seconds or a neighboring quantity',()=>{
+  for(const amount of ['', '-1', '1.5']){
+    const text='Название Описание Уровень Усвоение У вас\nАконит\nАконит\nИнгредиент для зелий 1-го уровня.\n1\n30 секунд\n'+amount+'\nМята\nМята\nИнгредиент для зелий 2-го уровня.\n2\n45 секунд\n2';
+    const parsed=inventory.parse(text,ingredients);
+    assert.deepEqual(parsed.stock,{'ing-012':2});assert.equal(parsed.issues.length,1);
+  }
+});
 test('quest additions are seasonal at their own levels without modifying the global catalogue',()=>{
   const before=JSON.stringify(base),extended=inventory.withSeasonalExtras(base);
   const parsed=inventory.parse('2Тыквенное семечко\n3Паучий шёлк\n4Призрачная роса',extended);

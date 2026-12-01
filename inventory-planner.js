@@ -20,7 +20,37 @@
       .replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'")
       .replace(/[\u200b-\u200d\ufeff]/g,'').replace(/\s+/g,' ').trim();
   }
-  function tableRows(text){
+  function stackedTableRows(text,ingredients){
+    const plain=cleanCell(text);
+    const header=/название\s+описание\s+уровень\s+усвоение\s+у\s+вас/iu.exec(plain);
+    if(!header)return null;
+    const body=plain.slice(header.index+header[0].length),entries=[],issues=[];
+    const known=ingredients.slice().sort((a,b)=>b.name.length-a.name.length);
+    const metadata=/(?:^|\s)([123])\s+\d+\s+(?:секунд(?:а|ы)?|сек\.)(?=\s|$)/giu;
+    let cursor=0,match;
+    while((match=metadata.exec(body))){
+      const prefix=body.slice(cursor,match.index).trim();
+      const descriptions=[...prefix.matchAll(/(?:^|\s)(?:ингредиент\s+для\s+зелий|редкий\s+сезонный\s+ингредиент|особо\s+редкий\s+магический\s+ингредиент)/giu)];
+      const amount=/^\s+(\d(?:[\d ]*\d)?)(?:\s*шт\.?)?(?=\s|$)/iu.exec(body.slice(metadata.lastIndex));
+      cursor=metadata.lastIndex+(amount?amount[0].length:0);
+      metadata.lastIndex=cursor;
+      if(descriptions.length!==1){issues.push({raw:prefix||'Строка таблицы'});continue;}
+      let label=prefix.slice(0,descriptions[0].index).trim();
+      const normalized=norm(label);
+      const ingredient=known.find(i=>normalized===norm(i.name)||normalized.endsWith(' '+norm(i.name)));
+      if(ingredient)label=ingredient.name;
+      else{
+        const words=label.split(/\s+/),half=words.length/2;
+        if(Number.isInteger(half)&&norm(words.slice(0,half).join(' '))===norm(words.slice(half).join(' ')))label=words.slice(0,half).join(' ');
+      }
+      const count=amount?Number(amount[1].replace(/\s/g,'')):NaN;
+      if(!label||!Number.isSafeInteger(count)||count<0){issues.push({raw:(label||'Строка таблицы')+' — проверь остаток после времени усвоения'});continue;}
+      entries.push({quantity:count,name:norm(label),raw:label});
+    }
+    if(!entries.length&&!issues.length)issues.push({raw:'Не найдены строки таблицы с остатками после времени усвоения'});
+    return {entries,issues};
+  }
+  function tableRows(text,ingredients=[]){
     const lines=String(text).split(/\r?\n/),entries=[],issues=[];
     let columns=null,delimiter=null;
     function cells(line,separator){
@@ -46,6 +76,7 @@
       if(!Number.isSafeInteger(count)||count<0){issues.push({raw:rawName+' — '+amount});continue;}
       entries.push({quantity:count,name:norm(rawName),raw:rawName});
     }
+    if(!entries.length){const stacked=stackedTableRows(text,ingredients);if(stacked)return stacked;}
     return columns?{entries,issues}:null;
   }
   function parse(text,ingredients){
@@ -59,7 +90,7 @@
       if(Object.hasOwn(stock,ingredient.id))duplicates.push(ingredient.name);
       stock[ingredient.id]=old+part.quantity;
     }
-    const table=tableRows(text);
+    const table=tableRows(text,ingredients);
     if(table){
       issues.push(...table.issues);table.entries.forEach(add);
       return {stock,issues,duplicates:[...new Set(duplicates)]};

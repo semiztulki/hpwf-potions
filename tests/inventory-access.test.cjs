@@ -131,3 +131,14 @@ test('rich browser tables use cell text and never insert clipboard HTML into the
   assert.equal(run("inventoryState.parsed.stock['inventory-ghost-dew']"),0);
   assert.doesNotMatch(node('inventoryInput').value,/<table|<tr/);
 });
+test('the reported plain browser paste works when headers use spaces and every cell is on its own line',()=>{
+  const {run,node,context,flush}=fixture();
+  run("accessMode='authenticated';adminState.password='database-test';adminState.writePassword='editor-test';inventoryAuthChanged();");
+  let prevented=false;
+  context.pasteEvent={clipboardData:{getData(type){return type==='text/plain'?'Ингредиенты\nНазвание Описание Уровень Усвоение У вас\nАконит\nАконит\nИнгредиент для зелий 1-го уровня.\n1\n30 секунд\n3\nВоронец колосистый\nВоронец колосистый\nИнгредиент для зелий 1-го уровня.\n1\n30 секунд\n0':'';}},preventDefault(){prevented=true;}};
+  run('inventoryPaste(pasteEvent)');flush();
+  assert.equal(prevented,true);assert.equal(run("inventoryState.parsed.stock['ing-001']"),3);
+  assert.equal(run("inventoryState.parsed.stock['ing-002']"),0);
+  assert.equal(node('inventoryIssues').innerHTML,'');
+  assert.equal(run('inventoryState.parsed.duplicates.length'),0);
+});

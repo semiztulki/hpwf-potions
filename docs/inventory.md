@@ -14,6 +14,11 @@ in descriptions, levels, image URLs or assimilation times never become quantitie
 Zero quantities are retained. Rich browser clipboard tables are converted locally
 from detached template cells to tab-separated text; no clipboard HTML is inserted
 into the page. A pasted table replaces the previous snapshot in the field.
+Plain browser copies with lost column separators are also supported: the standard
+table heading identifies this format, and each row's level and assimilation time
+anchor the following stock amount. Repeated image-alt/name labels are counted once.
+Missing or invalid amounts are reported instead of borrowing a neighboring row's
+quantity or using the level/seconds as stock.
 Three quest ingredients are overlaid only for this tool: Тыквенное семечко (I),
 Паучий шёлк (II), Призрачная роса (III). They inherit the same-level seasonal
 group power; the shared catalogue, saved potions and recipes remain unchanged.
