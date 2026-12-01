@@ -56,13 +56,13 @@ test('editor logout clears input, parsed stock, rendered recipes and pending cal
   for(const id of ['inventoryInput','inventoryCards','inventorySummary','inventoryIssues'])assert.equal(node(id)[id==='inventoryInput'?'value':'innerHTML'],'');
   assert.equal(run('inventoryState.parsed'),null);assert.equal(run('inventoryState.candidates.length'),0);
 });
-test('quest names render as available choices, while unknown input is escaped and stock stays in memory',()=>{
+test('quest names remain in recognized stock, while unknown input is escaped and stock stays in memory',()=>{
   const {run,node,flush}=fixture();
   run("accessMode='authenticated';adminState.password='database-test';adminState.writePassword='editor-test';inventoryAuthChanged();");
   node('inventoryLevel').value='2';node('inventoryMoon').value='without';node('inventoryRarity').value='seasonal';
   node('inventoryInput').value='1Паучий шёлк\n1<img src=x onerror=alert(1)>';
   run('inventoryCalculate()');flush();
-  assert.match(node('inventoryCards').innerHTML,/Паучий шёлк/);
+  assert.match(node('inventorySummary').innerHTML,/Паучий шёлк/);
   assert.doesNotMatch(node('inventoryCards').innerHTML,/inventory-spider-silk/);
   assert.match(node('inventoryIssues').innerHTML,/&lt;img/);
   const ui=fs.readFileSync(require.resolve('../inventory-ui.js'),'utf8');
@@ -85,8 +85,9 @@ test('returning to inventory recomputes recipes after new discoveries in the edi
   run("state.recipes.new=[{sequence:inventoryState.candidates[0].sequence}];openFunctionalTab('ingredients');openFunctionalTab('inventory');");flush();
   const next=run('HpwfInventoryPlanner.signature(inventoryState.candidates[0].sequence)');
   assert.notEqual(next,previous);
+  assert.equal(node('inventoryStatus').textContent,'');
 });
-test('cards show interchangeable ingredient choices and group quantities instead of a fixed recipe',()=>{
+test('cards retain group quantities, chance and value without the removed explanations or fixed recipe',()=>{
   const {run,node}=fixture();
   run("accessMode='authenticated';adminState.password='database-test';adminState.writePassword='editor-test';inventoryAuthChanged();");
   node('inventoryInput').value='3Аконит\n4Соцветия вербены\n4Кленовый листок\n1Перо гиппогрифа';
@@ -96,13 +97,9 @@ test('cards show interchangeable ingredient choices and group quantities instead
       counts:[2,3,1],sequence:[{type:'ingredient',ref:'ing-001'}]}];
     inventoryRender();`);
   const html=node('inventoryCards').innerHTML;
-  assert.match(html,/обычные — нужно 2 шт\./);
-  assert.match(html,/сезонные — нужно 3 шт\./);
-  assert.match(html,/особо редкие — нужно 1 шт\./);
-  assert.match(html,/Аконит — 3 шт\.; Соцветия вербены — 4 шт\./);
-  assert.match(html,/Кленовый листок — 4 шт\./);
-  assert.match(html,/Любые ингредиенты указанных групп/);
-  assert.doesNotMatch(html,/recipe-sequence|data-inventory-copy|Скопировать/);
+  assert.match(html,/1-common:2/);assert.match(html,/1-seasonal:3/);assert.match(html,/1-very_rare:1/);
+  assert.match(html,/шанс нового результата/);assert.match(html,/Ценность:/);assert.match(html,/Возможные новые результаты/);
+  assert.doesNotMatch(html,/Любые ингредиенты|Что можно выбрать|recipe-sequence|data-inventory-copy|Скопировать/);
 });
 test('a plain copied table replaces the snapshot while cauldron pastes retain normal input behavior',()=>{
   const {run,node,context,flush}=fixture();

@@ -23,18 +23,10 @@ function inventoryParse(){
   if(parsed.duplicates.length)$('inventoryIssues').innerHTML+='<p>Повторные строки суммированы: '+parsed.duplicates.map(esc).join(', ')+'.</p>';
   return parsed;
 }
-function inventoryGroupChoices(candidate){
-  const rarity={common:'обычные',seasonal:'сезонные',very_rare:'особо редкие'},stock=inventoryState.parsed?.stock||{};
-  return '<details class="inventory-details"><summary>Что можно выбрать из запасов</summary>'+candidate.groups.map((group,index)=>{
-    const count=candidate.counts[index];if(!count)return '';
-    const choices=group.ingredients.filter(i=>(stock[i.id]||0)>0).map(i=>esc(i.name)+' — '+fmt(stock[i.id])+' шт.').join('; ');
-    return '<p><strong>'+group.level+' уровень · '+rarity[group.rarity]+' — нужно '+count+' шт.</strong><br>'+choices+'</p>';
-  }).join('')+'</details>';
-}
 function inventoryRender(){
   if(!inventoryEditorAccess())return;
   const percent=p=>p<.0001?'менее 0,01%':new Intl.NumberFormat('ru-RU',{style:'percent',maximumFractionDigits:2}).format(p);
-  $('inventoryCards').innerHTML=inventoryState.candidates.map(c=>'<article class="panel inventory-card"><h3>'+c.level+' уровень · шанс нового результата ≈'+percent(c.probability)+'</h3><div class="planner-groups">'+c.groups.map((g,j)=>c.counts[j]?plannerGroupTile(g,c.counts[j]):'').join('')+(c.moon?plannerMoonTile():'')+'</div><p class="meta">Любые ингредиенты указанных групп. Можно сочетать разные и повторять один — в пределах запасов.</p>'+inventoryGroupChoices(c)+'<p class="meta">Ценность: '+fmt(Math.round(c.minimum))+'–'+fmt(Math.round(c.maximum))+'</p><details><summary>Возможные новые результаты</summary>'+c.outcomes.map(o=>'<p><strong>'+esc(calculatorDurationLabels[o.duration])+' · '+esc(effectLabels[o.type])+'</strong>: '+o.gaps.map(([a,b])=>a===b?a:a+'–'+b).join(', ')+(o.type==='efficiency'?'%':'')+'</p>').join('')+'</details></article>').join('')||'<div class="panel empty-state">Из этих запасов с выбранными фильтрами подходящих составов не найдено.</div>';
+  $('inventoryCards').innerHTML=inventoryState.candidates.map(c=>'<article class="panel inventory-card"><h3>'+c.level+' уровень · шанс нового результата ≈'+percent(c.probability)+'</h3><div class="planner-groups">'+c.groups.map((g,j)=>c.counts[j]?plannerGroupTile(g,c.counts[j]):'').join('')+(c.moon?plannerMoonTile():'')+'</div><p class="meta">Ценность: '+fmt(Math.round(c.minimum))+'–'+fmt(Math.round(c.maximum))+'</p><details><summary>Возможные новые результаты</summary>'+c.outcomes.map(o=>'<p><strong>'+esc(calculatorDurationLabels[o.duration])+' · '+esc(effectLabels[o.type])+'</strong>: '+o.gaps.map(([a,b])=>a===b?a:a+'–'+b).join(', ')+(o.type==='efficiency'?'%':'')+'</p>').join('')+'</details></article>').join('')||'<div class="panel empty-state">Из этих запасов с выбранными фильтрами подходящих составов не найдено.</div>';
 }
 function inventoryCalculate(){
   if(!inventoryEditorAccess())return;
@@ -49,7 +41,7 @@ function inventoryCalculate(){
       const potions=[...(state.catalogPotions||[]),...Object.values(state.potions).flat(),...(state.wanted||[])];
       inventoryState.candidates=HpwfInventoryPlanner.solve(HpwfEffectPlanner,HpwfWantedPlanner,inventoryIngredients(),state.actions,state.mechanics,potions,Object.values(state.recipes).flat(),parsed.stock,filters);
       if(revision!==inventoryState.revision||!inventoryEditorAccess())return;
-      inventoryRender();$('inventoryStatus').textContent='Подобрано составов: '+inventoryState.candidates.length+'. Это альтернативы: запасов должно хватать на каждый состав отдельно.';
+      inventoryRender();$('inventoryStatus').textContent='';
     }catch(error){$('inventoryStatus').textContent='Не удалось выполнить расчёт. Проверь запасы и повтори попытку.';}
   },0);
 }

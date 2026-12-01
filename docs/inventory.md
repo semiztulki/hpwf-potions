@@ -26,9 +26,9 @@ group power; the shared catalogue, saved potions and recipes remain unchanged.
 Enumeration uses the existing value ranges and empirical duration/effect priors.
 Group quantities are capped by stock and candidate recipes are checked against
 concrete per-ingredient amounts. Each card is a separate alternative, not a batch
-plan. Cards show required group counts, with all available ingredient names and
-amounts as interchangeable choices. They do not prescribe a sequence and have no
-copy-recipe action. An internal witness sequence must be absent from every loaded
+plan. Cards show required group counts, chance, value bounds and possible outcomes.
+The recognized-stock disclosure retains individual names and amounts. Cards do not
+prescribe a sequence and have no copy-recipe action or explanatory choice list. An internal witness sequence must be absent from every loaded
 recipe category, proving that the group composition is not exhausted. This does
 not mean every possible substitution is unrecorded. The recipe finder explores
 legal ingredient/action/Moon sequences, including the end of
