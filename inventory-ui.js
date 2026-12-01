@@ -25,7 +25,7 @@ function inventoryParse(){
 }
 function inventoryRender(){
   if(!inventoryEditorAccess())return;
-  const percent=p=>p<.0001?'менее 0,01%':new Intl.NumberFormat('ru-RU',{style:'percent',maximumFractionDigits:1}).format(p);
+  const percent=p=>p<.0001?'менее 0,01%':new Intl.NumberFormat('ru-RU',{style:'percent',maximumFractionDigits:2}).format(p);
   $('inventoryCards').innerHTML=inventoryState.candidates.map((c,index)=>'<article class="panel inventory-card"><h3>'+c.level+' уровень · шанс нового результата ≈'+percent(c.probability)+'</h3><div class="planner-groups">'+c.groups.map((g,j)=>c.counts[j]?plannerGroupTile(g,c.counts[j]):'').join('')+(c.moon?plannerMoonTile():'')+'</div><p class="meta">Ценность: '+fmt(Math.round(c.minimum))+'–'+fmt(Math.round(c.maximum))+'</p><div class="recipe-sequence">'+recipeItems({sequence:c.sequence},inventoryIngredients())+'</div><button type="button" class="admin-secondary-btn" data-inventory-copy="'+index+'">Скопировать рецепт</button><p class="meta">Запасов хватит на одну такую варку.</p><details><summary>Возможные новые результаты</summary>'+c.outcomes.map(o=>'<p><strong>'+esc(calculatorDurationLabels[o.duration])+' · '+esc(effectLabels[o.type])+'</strong>: '+o.gaps.map(([a,b])=>a===b?a:a+'–'+b).join(', ')+(o.type==='efficiency'?'%':'')+'</p>').join('')+'</details></article>').join('')||'<div class="panel empty-state">Из этих запасов с выбранными фильтрами подходящих составов не найдено.</div>';
 }
 function inventoryCalculate(){
@@ -62,6 +62,9 @@ $('inventoryCards').addEventListener('click',async event=>{
   try{await navigator.clipboard.writeText(c.sequence.map(x=>refs.get(x.ref)).join(' + '));if(inventoryEditorAccess())$('inventoryStatus').textContent='Рецепт скопирован.';}
   catch(error){if(inventoryEditorAccess())$('inventoryStatus').textContent='Не удалось скопировать автоматически. Можно выделить текст рецепта на карточке.';}
 });
-document.addEventListener('hpwf:access-changed',inventoryAuthChanged);
+document.addEventListener('hpwf:access-changed',()=>{
+  inventoryAuthChanged();
+  if(inventoryEditorAccess()&&!$('functionalScreen').hidden&&$('inventory').classList.contains('active')&&inventoryState.parsed)inventoryCalculate();
+});
 document.addEventListener('hpwf:private-data-ready',()=>{if(inventoryEditorAccess()&&inventoryState.parsed)inventoryCalculate();});
 inventoryAuthChanged();

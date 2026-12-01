@@ -74,3 +74,13 @@ test('both menus place inventory last and keep it hidden before authentication',
   assert.match(html,/id="inventory" class="tab-panel" data-editor-only hidden/);
   const admin=fs.readFileSync(require.resolve('../admin.js'),'utf8');assert.match(admin,/typeof inventoryAuthChanged==="function"\) inventoryAuthChanged\(\)/);
 });
+test('returning to inventory recomputes recipes after new discoveries in the editor',()=>{
+  const {run,node,flush}=fixture();
+  run("accessMode='authenticated';adminState.password='database-test';adminState.writePassword='editor-test';inventoryAuthChanged();");
+  node('inventoryLevel').value='2';node('inventoryMoon').value='without';node('inventoryRarity').value='seasonal';
+  node('inventoryInput').value='1Паучий шёлк';run('inventoryCalculate()');flush();
+  const previous=run('HpwfInventoryPlanner.signature(inventoryState.candidates[0].sequence)');
+  run("state.recipes.new=[{sequence:inventoryState.candidates[0].sequence}];openFunctionalTab('ingredients');openFunctionalTab('inventory');");flush();
+  const next=run('HpwfInventoryPlanner.signature(inventoryState.candidates[0].sequence)');
+  assert.notEqual(next,previous);
+});
