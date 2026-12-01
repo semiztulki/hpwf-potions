@@ -1,0 +1,30 @@
+# Personal inventory
+
+Inventory is a browser-local editor tool. Both the database session and the second
+editor password are required by navigation and render handlers. Inputs and results
+are held in memory, cleared on logout, and never uploaded or placed in web storage.
+The static JavaScript is public; this is not a separate user-account permission system.
+
+The parser recognizes integer amounts and exact catalogue names after normalization
+of case, whitespace and ё/е. Duplicate rows are summed and reported. Unknown entries
+and malformed quantities are reported and excluded, rather than guessed.
+Three quest ingredients are overlaid only for this tool: Тыквенное семечко (I),
+Паучий шёлк (II), Призрачная роса (III). They inherit the same-level seasonal
+group power; the shared catalogue, saved potions and recipes remain unchanged.
+
+Enumeration uses the existing value ranges and empirical duration/effect priors.
+Group quantities are capped by stock and candidate recipes are checked against
+concrete per-ingredient amounts. Each card is a separate alternative, not a batch
+plan. Its sequence must be absent from every loaded recipe category. The recipe
+finder explores legal ingredient/action/Moon sequences, including the end of
+brewing on ingredient eleven. Fully exhausted stock-specific compositions are skipped.
+
+Ranking uses Wanted effect-novelty coverage, excluding known ordinary and named
+single-effect outcomes. Unlike random choice from an entire group composition,
+the presented sequence is deliberately unrecorded, so no fraction for already
+recorded sequences is multiplied into this estimate. The result remains a working
+model, not a measured chance of earning a personal name. Action-based changes in
+duration priors are not modeled, consistently with the current Wanted model.
+
+`eachComposition` accepts optional group `capacities`; existing callers retain
+unrestricted enumeration. Inventory never stores a user's actual stock in source.

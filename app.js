@@ -41,6 +41,7 @@ function showAccessScreen(){
   $("entryLoginStatus").textContent="";
 }
 function openFunctionalTab(id){
+  if(id==="inventory"&&(typeof inventoryEditorAccess!=="function"||!inventoryEditorAccess()))return openFunctionalTab("add-recipe");
   if(["potions","test-brew","add-recipe","wanted"].includes(id)&&accessMode!=="authenticated") return showAccessScreen();
   if(id==="wanted"&&typeof wantedResetFilters==="function")wantedResetFilters();
   document.querySelectorAll(".tab,.tab-panel").forEach(x=>x.classList.remove("active"));
@@ -465,8 +466,8 @@ function effectLine(e){
 function potionEffectSummary(p){
   return (p.effects||[]).map(effectLine).join(" · ");
 }
-function recipeItems(r){
-  const im=Object.fromEntries(state.ingredients.map(x=>[x.id,x]));
+function recipeItems(r,ingredients=state.ingredients){
+  const im=Object.fromEntries(ingredients.map(x=>[x.id,x]));
   const am=Object.fromEntries(state.actions.map(x=>[x.id,x]));
   return (r.sequence||[]).map(item=>{
     if(item.type==="ingredient") return '<span class="recipe-ingredient">'+esc(im[item.ref]?.name||item.ref||"неизвестный ингредиент")+'</span>';
@@ -820,3 +821,4 @@ document.querySelectorAll(".recipe-view-btn").forEach(btn=>btn.addEventListener(
 }));
 initRussianFormValidation();
 initTabs();load();
+

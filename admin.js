@@ -454,6 +454,7 @@ function adminRenderAuth(){
   if(!logged&&a$("wanted")?.classList.contains("active")) openFunctionalTab("potions");
   if(databaseStatus&&logged) databaseStatus.textContent="";
   if(typeof hpwfEditAuthChanged==="function") hpwfEditAuthChanged();
+  if(typeof inventoryAuthChanged==="function") inventoryAuthChanged();
 }
 async function adminSubmitRecipe(){
   const validation=adminValidation();
@@ -627,3 +628,4 @@ function initAdmin(){
 }
 document.addEventListener("hpwf:data-ready",initAdmin);
 if(typeof state!=="undefined"&&state.ingredients?.length) initAdmin();
+

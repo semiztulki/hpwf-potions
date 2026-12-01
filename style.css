@@ -450,3 +450,22 @@ tbody tr:hover{background:#f5f0fa}
 @media(max-width:380px){.tabs,.tabs:has(> .tab[data-auth-only][hidden]){grid-template-columns:minmax(0,1fr)}}
 
 .planner-chance{display:table;margin:0 0 18px;padding:8px 12px;border-radius:10px;background:var(--accent-soft);color:var(--ink)}
+
+[data-editor-only][hidden]{display:none!important}
+.inventory-form{display:grid;gap:18px;padding:24px;min-width:0}
+.inventory-form textarea{display:block;width:100%;min-height:200px;resize:vertical;font:inherit;line-height:1.6;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);box-sizing:border-box}
+.inventory-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.inventory-filters select{width:100%;max-width:100%;font:inherit}
+.inventory-buttons{display:flex;gap:12px;flex-wrap:wrap}
+.inventory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.inventory-card{padding:24px;min-width:0;overflow-wrap:anywhere}
+.inventory-card h3{font-size:1.05rem;line-height:1.6;margin-top:0}
+.inventory-card .recipe-sequence{margin:18px 0}
+.inventory-card details,.inventory-details{margin-top:16px;font-size:.95rem}
+.inventory-card summary,.inventory-details summary{cursor:pointer;line-height:1.5}
+.inventory-issues{overflow-wrap:anywhere}
+.inventory-issues:empty{display:none}
+#inventorySummary caption{text-align:left;padding:8px 0;font-weight:600}
+#inventorySummary th,#inventorySummary td{font-variant-numeric:tabular-nums;font-size:1rem}
+@media(max-width:760px){.inventory-grid,.inventory-filters{grid-template-columns:minmax(0,1fr)}.inventory-form,.inventory-card{padding:18px}.inventory-buttons>*{width:100%}}
+

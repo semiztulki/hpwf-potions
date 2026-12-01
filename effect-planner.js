@@ -63,7 +63,9 @@
         return;
       }
       const g=gs[index];
-      for(let n=0;n<=left;n++){
+      const capacity=options.capacities?.[g.key];
+      const maximumCount=capacity==null?left:Math.min(left,Math.max(0,Math.floor(capacity)));
+      for(let n=0;n<=maximumCount;n++){
         counts[index]=n;
         visit(index+1,left-n,base+n*g.power,radius+n*g.power*spreads[g.rarity],n?Math.max(level,g.level):level,commonN+(g.rarity==="common"?n:0),seasonalN+(g.rarity==="seasonal"?n:0),rareN+(g.rarity==="very_rare"?n:0));
       }
@@ -100,3 +102,4 @@
   const api={planningDurations,target,durationProbability,valueIntervalChance,groups,solve,rank,valueRanges,eachComposition};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.HpwfEffectPlanner=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
+
