@@ -13,20 +13,17 @@ let recipeView="special";
 const recipeFilterState={rangeKey:""};
 const recipeEffectOrder=["concentration","efficiency","resistance"];
 const potionCollator=new Intl.Collator("ru",{numeric:true,sensitivity:"base"});
-let accessMode="locked";
+let accessMode=document.documentElement?.dataset?.access==="guest"?"guest":"locked";
 
 function showPortalScreen(id){
-  for(const screenId of ["accessScreen","homeScreen","functionalScreen"]) $(screenId).hidden=screenId!==id;
+  for(const screenId of ["accessScreen","homeScreen","functionalScreen"]){const screen=$(screenId);if(screen)screen.hidden=screenId!==id;}
   document.dispatchEvent(new CustomEvent("hpwf:access-changed"));
 }
 function updateAccessChrome(){
   const authenticated=accessMode==="authenticated";
   const text=authenticated?"Магический замок открыт":"Ты в гостевой каморке";
-  $("homeAccessText").textContent=text;
-  $("functionalAccessText").textContent=text;
-  $("homeAuthAction").textContent=authenticated?"Выйти":"Войти";
-  $("functionalAuthAction").textContent=authenticated?"Выйти":"Войти";
-  $("footerAuthAction").textContent=authenticated?"Выйти":"Войти";
+  for(const id of ["homeAccessText","functionalAccessText"]){const node=$(id);if(node)node.textContent=text;}
+  for(const id of ["homeAuthAction","functionalAuthAction","footerAuthAction"]){const node=$(id);if(node)node.textContent=authenticated?"Выйти":"Войти";}
   document.querySelectorAll("[data-auth-only]").forEach(x=>x.hidden=!authenticated);
 }
 function showHome(mode=accessMode){
@@ -35,6 +32,7 @@ function showHome(mode=accessMode){
   showPortalScreen("homeScreen");
 }
 function showAccessScreen(){
+  if(!$("accessScreen"))return showHome("guest");
   accessMode="locked";
   showPortalScreen("accessScreen");
   $("entryPassword").value="";
@@ -91,7 +89,7 @@ function initTabs(){
   document.querySelectorAll(".tab[data-tab]").forEach(btn=>btn.addEventListener("click",()=>openFunctionalTab(btn.dataset.tab)));
   document.querySelectorAll("[data-home-tab]").forEach(btn=>btn.addEventListener("click",()=>openFunctionalTab(btn.dataset.homeTab)));
   document.querySelectorAll("[data-home-anchor]").forEach(btn=>btn.addEventListener("click",()=>openCatalogTool(btn.dataset.homeAnchor)));
-  $("functionalHomeButton").addEventListener("click",()=>showHome());
+  $("functionalHomeButton")?.addEventListener("click",()=>showHome());
   $("stickyHomeButton").addEventListener("click",()=>showHome());
   $("footerHomeAction").addEventListener("click",()=>showHome());
   $("footerTopAction").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
@@ -341,7 +339,7 @@ function testBrewFinish(){
   requestAnimationFrame(()=>$("testBrewResult").scrollIntoView({behavior:"smooth",block:"start"}));
 }
 function initTestBrew(){
-  if(testBrewState.ready||!state.ingredients.length)return;
+  if(!$("test-brew")||testBrewState.ready||!state.ingredients.length)return;
   testBrewState.ready=true;
   $("testBrewChoices").addEventListener("click",event=>{
     const button=event.target.closest("[data-test-brew-type]");
@@ -799,7 +797,7 @@ document.querySelector('[data-filter-group="ingredient-season"] summary').addEve
 document.addEventListener("click",e=>{if(!e.target.closest(".check-select"))document.querySelectorAll(".check-select[open]").forEach(select=>select.open=false);});
 $("moonInfoToggle").addEventListener("click",()=>{const panel=$("moonStatus"),show=panel.hidden;panel.hidden=!show;$("moonInfoToggle").setAttribute("aria-expanded",String(show));if(show)renderMoonStatus();});
 window.setInterval(()=>{if(!$("moonStatus").hidden)renderMoonStatus();},60000);
-$("recipeSearch").addEventListener("input",renderRecipeBrowser);
+$("recipeSearch")?.addEventListener("input",renderRecipeBrowser);
 document.querySelectorAll('input[name="recipe-era"]').forEach(input=>input.addEventListener("change",()=>{recipeFilterState.rangeKey="";updateRecipeFilterControls();renderRecipeBrowser();}));
 for(const group of ["recipe-rarity","recipe-moon"]){
   document.querySelectorAll('input[name="'+group+'"]').forEach(input=>input.addEventListener("change",()=>{
@@ -809,8 +807,8 @@ for(const group of ["recipe-rarity","recipe-moon"]){
     recipeFilterState.rangeKey="";updateRecipeFilterControls();renderRecipeBrowser();
   }));
 }
-for(const id of ["recipeDurationFilter","recipeEffectFilter"])$(id).addEventListener("change",()=>{recipeFilterState.rangeKey="";updateRecipeFilterControls();renderRecipeBrowser();});
-for(const id of ["recipeRangeMin","recipeRangeMax"])$(id).addEventListener("input",e=>{syncRecipeRange(e.currentTarget);renderRecipeBrowser();});
+for(const id of ["recipeDurationFilter","recipeEffectFilter"])$(id)?.addEventListener("change",()=>{recipeFilterState.rangeKey="";updateRecipeFilterControls();renderRecipeBrowser();});
+for(const id of ["recipeRangeMin","recipeRangeMax"])$(id)?.addEventListener("input",e=>{syncRecipeRange(e.currentTarget);renderRecipeBrowser();});
 document.querySelectorAll(".recipe-view-btn").forEach(btn=>btn.addEventListener("click",()=>{
   document.querySelectorAll(".recipe-view-btn").forEach(x=>x.classList.remove("active"));
   btn.classList.add("active");
@@ -820,5 +818,7 @@ document.querySelectorAll(".recipe-view-btn").forEach(btn=>btn.addEventListener(
   renderRecipeBrowser();
 }));
 initRussianFormValidation();
-initTabs();load();
+initTabs();
+if(accessMode==="guest")showHome("guest");
+load();
 

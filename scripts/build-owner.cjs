@@ -40,24 +40,48 @@ const encrypted=Buffer.concat([cipher.update(html,'utf8'),cipher.final(),cipher.
 const payload=JSON.stringify({iv:iv.toString('base64'),data:encrypted.toString('base64')});
 const payloadName='owner-shell-'+crypto.createHash('sha256').update(payload).digest('hex').slice(0,16)+'.json';
 fs.writeFileSync(path.join(site,payloadName),payload+'\n');
-const loader=`<!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title></title></head><body><script>
+const loader=`<script>
+let guestStarted=false;
+function startGuest(){
+  if(guestStarted)return;
+  guestStarted=true;
+  document.documentElement.style.visibility='';
+  for(const placeholder of document.querySelectorAll('script[data-guest-src]')){
+    const script=document.createElement('script');
+    script.src=placeholder.dataset.guestSrc;
+    script.async=false;
+    placeholder.replaceWith(script);
+  }
+}
+window.addEventListener('hashchange',()=>location.reload());
 (async()=>{
   const access=new URLSearchParams(location.hash.slice(1)).get('access');
-  if(!/^[a-f0-9]{64}$/.test(access||''))return;
+  if(!/^[a-f0-9]{64}$/.test(access||''))return startGuest();
   try{
     const response=await fetch('${payloadName}',{cache:'no-store',referrerPolicy:'no-referrer'});
-    if(!response.ok)return;
+    if(!response.ok)throw new Error('Unavailable');
     const payload=await response.json();
     const bytes=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
     const key=await crypto.subtle.importKey('raw',Uint8Array.from(access.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt']);
     const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(payload.iv)},key,bytes(payload.data));
     const auth=await fetch('https://hpwf-potions-editor-api-siidraen-3125.vercel.app/api/auth',{method:'POST',headers:{'Content-Type':'application/json','X-Owner-Key':access},body:'{}',cache:'no-store',referrerPolicy:'no-referrer'});
-    if(!auth.ok)return;
+    if(!auth.ok)throw new Error('Unavailable');
     document.open();document.write(new TextDecoder().decode(plain));document.close();
-  }catch{}
+  }catch{startGuest();}
 })();
-</script></body></html>
+</script>
 `;
-fs.writeFileSync(path.join(site,'index.html'),loader);
+const guest=original
+  .replace(/<!-- owner-only:start -->[\s\S]*?<!-- owner-only:end -->\s*/g,'')
+  .replace('<html lang="ru">','<html lang="ru" data-access="guest">')
+  .replace('id="homeScreen" class="portal-screen" hidden','id="homeScreen" class="portal-screen"')
+  .replace('Справочник и база зельеварения HPWF','Справочник и инструменты зельеварения HPWF')
+  .replace('>Связаться со мной</a><span aria-hidden="true">·</span>','>Связаться со мной</a>')
+  .replace(/<script src="([^"]+)" defer><\/script>/g,'<script type="application/x-hpwf-guest" data-guest-src="$1"></script>')
+  .replace('<head>',`<head>
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <script>if(/^[a-f0-9]{64}$/.test(new URLSearchParams(location.hash.slice(1)).get('access')||''))document.documentElement.style.visibility='hidden';</script>`)
+  .replace('</body>',loader+'</body>');
+fs.writeFileSync(path.join(site,'index.html'),guest.trimEnd()+'\n');
 console.log(JSON.stringify({payloadName,encryptedBytes:encrypted.length}));

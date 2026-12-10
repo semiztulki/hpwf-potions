@@ -1,18 +1,202 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title></title></head><body><script>
+<html lang="ru" data-access="guest">
+<head>
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <script>if(/^[a-f0-9]{64}$/.test(new URLSearchParams(location.hash.slice(1)).get('access')||''))document.documentElement.style.visibility='hidden';</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Справочник и инструменты зельеварения HPWF">
+  <meta name="theme-color" content="#3D2B52">
+  <title>HPWF Potions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261201-inventory1">
+</head>
+<body>
+  <section id="homeScreen" class="portal-screen">
+    <div class="home-card panel">
+      <p class="eyebrow">HPWF Potions</p>
+      <h1>Зельеварение</h1>
+<div class="home-links" aria-label="Разделы сайта">
+<button type="button" data-home-tab="effect-planner">Хочу сварить зелье с нужным эффектом</button>
+<button type="button" data-home-tab="ingredients">Каталог ингредиентов</button>
+        <button type="button" data-home-anchor="moonStatus">Узнать, когда полнолуние</button>
+        <button type="button" data-home-anchor="valueCalculator">Калькулятор ценности</button>
+        <button type="button" data-home-tab="mechanics">Советы и секреты</button>
+</div>
+    </div>
+  </section>
+
+  <div id="functionalScreen" hidden>
+<header class="site-header">
+    <div class="wrap header-inner">
+      <div>
+        <p class="eyebrow">Инструменты HPWF</p>
+        <h1>Зельеварение</h1>
+        <p class="subtitle">Основы зельеварения, инструменты и компиляции от <a href="https://harrypotter.com.ua/index.php?showuser=207973" target="_blank" rel="noopener noreferrer">Alcyone</a></p>
+      </div>
+      <button type="button" class="status-badge home-banner-button" id="dataStatus">На главную</button>
+    </div>
+  </header>
+  <nav class="wrap tabs" aria-label="Разделы">
+    <button type="button" class="tab home-tab" id="stickyHomeButton">Главная</button>
+<button class="tab" data-tab="effect-planner">Хочу сварить</button>
+<button class="tab active" data-tab="ingredients">Каталог ингредиентов</button>
+    <button type="button" class="tab" data-home-anchor="moonStatus">Полнолуние</button>
+    <button type="button" class="tab" data-home-anchor="valueCalculator">Калькулятор ценности</button>
+    <button class="tab" data-tab="mechanics">Советы и секреты</button>
+</nav>
+  <main class="wrap">
+    <section id="ingredients" class="tab-panel active">
+      <div class="panel controls catalog-combined">
+        <div class="section-heading">
+          <div><p class="eyebrow">Справочник</p><h2>Каталог ингредиентов и действий</h2></div>
+          <span id="ingredientCount" class="count-pill">0</span>
+        </div>
+        <div class="filter-grid catalog-filter-grid">
+          <div class="field"><span>Уровень</span><details class="check-select" data-filter-group="ingredient-level"><summary data-filter-summary>все</summary><div class="check-select-menu">
+            <label><input class="ingredient-filter" type="checkbox" name="ingredient-level" value="" data-filter-all checked> все</label>
+            <label><input class="ingredient-filter" type="checkbox" name="ingredient-level" value="1"> 1 уровень</label>
+            <label><input class="ingredient-filter" type="checkbox" name="ingredient-level" value="2"> 2 уровень</label>
+            <label><input class="ingredient-filter" type="checkbox" name="ingredient-level" value="3"> 3 уровень</label>
+          </div></details></div>
+          <div class="field"><span>Категория</span><details class="check-select" data-filter-group="ingredient-rarity"><summary data-filter-summary>все</summary><div class="check-select-menu">
+            <label><input class="ingredient-filter" type="checkbox" name="ingredient-rarity" value="" data-filter-all checked> все</label>
+            <label><input class="ingredient-filter" type="checkbox" name="ingredient-rarity" value="common"> обычные</label>
+            <label><input class="ingredient-filter" type="checkbox" name="ingredient-rarity" value="seasonal"> сезонные редкие</label>
+            <label><input class="ingredient-filter" type="checkbox" name="ingredient-rarity" value="very_rare"> особо редкие</label>
+          </div></details></div>
+          <div class="field"><span>Сезон</span><details class="check-select is-disabled" data-filter-group="ingredient-season" aria-disabled="true"><summary data-filter-summary>все</summary><div class="check-select-menu">
+            <label><input class="ingredient-filter" type="checkbox" name="ingredient-season" value="" data-filter-all checked disabled> все</label>
+            <label><input class="ingredient-filter" type="checkbox" name="ingredient-season" value="winter" disabled> зима</label>
+            <label><input class="ingredient-filter" type="checkbox" name="ingredient-season" value="spring" disabled> весна</label>
+            <label><input class="ingredient-filter" type="checkbox" name="ingredient-season" value="summer" disabled> лето</label>
+            <label><input class="ingredient-filter" type="checkbox" name="ingredient-season" value="autumn" disabled> осень</label>
+          </div></details></div>
+        </div>
+        <div id="ingredientCards" class="table-wrap catalog-table-wrap"></div>
+      </div>
+      <div class="catalog-actions">
+        <div class="action-reference-grid">
+          <div id="actionCards" class="table-wrap catalog-table-wrap"></div>
+          <aside class="action-tips" aria-label="Полезные советы">
+            <ul>
+              <li>Даже с&nbsp;одинаковыми ингредиентами могут получиться разные рецепты, если изменить их порядок или добавить разные действия.</li>
+              <li>Действия второго и&nbsp;третьего уровней изменяют бросок длительности: эффект распределяется на&nbsp;более долгий срок и&nbsp;становится слабее.</li>
+              <li>В&nbsp;котёл помещается не&nbsp;больше 11 ингредиентов. Свет полной луны можно добавить сверх этого количества.</li>
+            </ul>
+          </aside>
+        </div>
+        <div class="moon-footnote-block">
+          <span class="moon-footnote-marker" aria-hidden="true">*</span>
+          <ul class="moon-footnotes">
+            <li>Свет полной луны добавляет случайный бонус 0–450 к ценности зелья.</li>
+            <li>Он работает как дополнительный ингредиент, а не как действие.</li>
+            <li>Он доступен только в <button type="button" id="moonInfoToggle" class="inline-link discoverable-link" aria-expanded="false" aria-controls="moonStatus">реальное полнолуние</button>.</li>
+            <li>Хотя Свет полной луны относится ко второму уровню, он доступен и на первом — в составе зелья маны «Слеза дриады».</li>
+          </ul>
+        </div>
+        <div id="moonStatus" class="moon-status" hidden aria-live="polite"></div>
+      </div>
+      <div class="power-table panel catalog-reference-table" id="valueCalculator">
+        <div class="calculator-head">
+          <div class="calculator-title">
+            <h2>Расчёт примерной ценности зелья</h2>
+            <p class="calculator-disclaimer">Калькулятор не применим к зельям старого образца.</p>
+          </div>
+          <span id="calculatorCount" class="count-pill">0 из 11</span>
+        </div>
+        <div class="value-calculator">
+          <div id="calculatorIngredients" class="calculator-grid"></div>
+          <label class="calculator-moon"><input id="calculatorMoon" type="checkbox"> Добавить Свет полной луны</label>
+          <div class="calculator-summary">
+            <div id="calculatorResult" class="calculator-result" aria-live="polite"></div>
+            <p id="calculatorDetectedLevel" class="calculator-detected-level">Уровень зелья определится по ингредиентам</p>
+          </div>
+          <div class="calculator-forecast">
+            <div class="calculator-forecast-controls">
+              <div class="calculator-forecast-copy">
+                <h3>Какие могут получиться статы? Выбери длительность и узнай!</h3>
+              </div>
+              <label class="field calculator-duration-field">
+                <span>Длительность зелья</span>
+                <select id="calculatorDuration" disabled>
+                  <option value="">сначала добавь ингредиенты</option>
+                </select>
+              </label>
+            </div>
+            <div id="calculatorEffects" class="calculator-effects" hidden aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="mechanics" class="tab-panel">
+      <div id="mechanicsContent" class="mechanics-grid"></div>
+    </section>
+    <section id="effect-planner" class="tab-panel">
+      <div class="section-heading"><div><p class="eyebrow">Подбор ингредиентов</p><h2>Хочу сварить зелье с нужным эффектом</h2></div></div>
+      <form id="plannerForm" class="panel planner-form">
+        <div class="planner-fields">
+          <label class="field"><span>Уровень зелья</span><select id="plannerLevel"><option value="1">1 уровень</option><option value="2">2 уровень</option><option value="3" selected>3 уровень</option></select></label>
+          <label class="field"><span>Длительность</span><select id="plannerDuration" required></select></label>
+          <label class="field"><span>Вид эффекта</span><select id="plannerType"><option value="concentration">концентрация</option><option value="efficiency">эффективность, %</option><option value="resistance">устойчивость</option></select></label>
+          <label class="field"><span>Значение эффекта</span><input id="plannerValue" type="number" min="1" max="1000000" step="1" inputmode="numeric" required placeholder="Например, 200"></label>
+        </div>
+        <button type="submit" id="plannerSubmit" class="admin-primary-btn">Подобрать составы</button>
+        <p id="plannerError" role="status" aria-live="polite"></p>
+      </form>
+      <div id="plannerFound" hidden><h3>Найдено в базе</h3><div id="plannerFoundCards" class="planner-found-cards"></div></div>
+      <div id="plannerOutput" hidden>
+        <p id="plannerTarget" class="callout"></p>
+        <div class="planner-results-head"><h3>Сочетания типов ингредиентов <span id="plannerCount" class="count-pill"></span></h3><label class="field"><span>Показывать сначала</span><select id="plannerSort"><option value="rare">наименее редкие ингредиенты</option><option value="chance">выше шанс сварить зелье</option></select></label></div>
+        <fieldset class="planner-filters"><legend>Можно использовать</legend><label><input id="plannerSeasonal" type="checkbox" checked> Сезонные</label><label><input id="plannerRare" type="checkbox" checked> Особо редкие</label><label><input id="plannerNoMoon" type="checkbox"> не показывать Луну</label></fieldset>
+        <div id="plannerCompositions" class="planner-compositions"></div>
+        <button id="plannerMore" type="button" class="admin-secondary-btn" hidden>Показать ещё</button>
+      </div>
+    </section>
+    </main>
+  <footer class="wrap footer" aria-label="Служебные ссылки">
+    <span>HPWF Potions</span><span aria-hidden="true">·</span>
+    <button type="button" id="footerTopAction">Наверх страницы</button><span aria-hidden="true">·</span>
+    <button type="button" id="footerHomeAction">На главную</button><span aria-hidden="true">·</span>
+    <a href="https://harrypotter.com.ua/index.php?act=Msg&amp;CODE=4&amp;MID=207973" target="_blank" rel="noopener noreferrer">Связаться со мной</a>
+</footer>
+  </div>
+  <script type="application/x-hpwf-guest" data-guest-src="value-model.js?v=20261126-rare-spread1"></script>
+  <script type="application/x-hpwf-guest" data-guest-src="app.js?v=20261210-public-guest1"></script>
+<script type="application/x-hpwf-guest" data-guest-src="effect-planner.js?v=20261201-inventory1"></script>
+  <script type="application/x-hpwf-guest" data-guest-src="effect-planner-ui.js?v=20261129-exclude-l2-hour1"></script>
+<script>
+let guestStarted=false;
+function startGuest(){
+  if(guestStarted)return;
+  guestStarted=true;
+  document.documentElement.style.visibility='';
+  for(const placeholder of document.querySelectorAll('script[data-guest-src]')){
+    const script=document.createElement('script');
+    script.src=placeholder.dataset.guestSrc;
+    script.async=false;
+    placeholder.replaceWith(script);
+  }
+}
+window.addEventListener('hashchange',()=>location.reload());
 (async()=>{
   const access=new URLSearchParams(location.hash.slice(1)).get('access');
-  if(!/^[a-f0-9]{64}$/.test(access||''))return;
+  if(!/^[a-f0-9]{64}$/.test(access||''))return startGuest();
   try{
-    const response=await fetch('owner-shell-102fb638ac8935bc.json',{cache:'no-store',referrerPolicy:'no-referrer'});
-    if(!response.ok)return;
+    const response=await fetch('owner-shell-7fb7bf450405a6df.json',{cache:'no-store',referrerPolicy:'no-referrer'});
+    if(!response.ok)throw new Error('Unavailable');
     const payload=await response.json();
     const bytes=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
     const key=await crypto.subtle.importKey('raw',Uint8Array.from(access.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt']);
     const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(payload.iv)},key,bytes(payload.data));
     const auth=await fetch('https://hpwf-potions-editor-api-siidraen-3125.vercel.app/api/auth',{method:'POST',headers:{'Content-Type':'application/json','X-Owner-Key':access},body:'{}',cache:'no-store',referrerPolicy:'no-referrer'});
-    if(!auth.ok)return;
+    if(!auth.ok)throw new Error('Unavailable');
     document.open();document.write(new TextDecoder().decode(plain));document.close();
-  }catch{}
+  }catch{startGuest();}
 })();
-</script></body></html>
+</script>
+</body>
+</html>

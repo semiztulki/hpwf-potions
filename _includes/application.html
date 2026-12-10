@@ -12,7 +12,8 @@
   <link rel="stylesheet" href="style.css?v=20261201-inventory1">
 </head>
 <body>
-  <section id="accessScreen" class="portal-screen">
+  <!-- owner-only:start -->
+<section id="accessScreen" class="portal-screen">
     <div class="portal-card panel">
       <p class="eyebrow">HPWF Potions</p>
       <h1>Эта дверь магически запечатана. Произнести пароль:</h1>
@@ -28,32 +29,45 @@
       <button type="button" id="guestLoginButton" class="admin-secondary-btn portal-guest-btn">Зайти через гостевой вход</button>
     </div>
   </section>
+<!-- owner-only:end -->
 
   <section id="homeScreen" class="portal-screen" hidden>
     <div class="home-card panel">
       <p class="eyebrow">HPWF Potions</p>
       <h1>Зельеварение</h1>
+<!-- owner-only:start -->
       <div class="access-note"><span id="homeAccessText"></span><button type="button" id="homeAuthAction" class="text-action"></button></div>
+<!-- owner-only:end -->
       <div class="home-links" aria-label="Разделы сайта">
+<!-- owner-only:start -->
         <button type="button" data-home-tab="potions" data-auth-only>Рецепты</button>
+<!-- owner-only:end -->
+<!-- owner-only:start -->
         <button type="button" data-home-tab="wanted" data-auth-only hidden>Хочу сварить именное зелье</button>
+<!-- owner-only:end -->
         <button type="button" data-home-tab="effect-planner">Хочу сварить зелье с нужным эффектом</button>
+<!-- owner-only:start -->
         <button type="button" data-home-tab="test-brew" data-auth-only>Виртуальный котёл</button>
+<!-- owner-only:end -->
         <button type="button" data-home-tab="ingredients">Каталог ингредиентов</button>
         <button type="button" data-home-anchor="moonStatus">Узнать, когда полнолуние</button>
         <button type="button" data-home-anchor="valueCalculator">Калькулятор ценности</button>
         <button type="button" data-home-tab="mechanics">Советы и секреты</button>
+<!-- owner-only:start -->
         <button type="button" data-home-tab="inventory" data-editor-only hidden>Инвентаризация кладовой</button>
+<!-- owner-only:end -->
       </div>
     </div>
   </section>
 
   <div id="functionalScreen" hidden>
+<!-- owner-only:start -->
   <div class="functional-access-bar wrap">
     <span id="functionalAccessText"></span>
     <div><button type="button" id="functionalHomeButton" class="text-action">На главную</button><button type="button" id="functionalAuthAction" class="text-action"></button></div>
   </div>
-  <header class="site-header">
+
+<!-- owner-only:end -->  <header class="site-header">
     <div class="wrap header-inner">
       <div>
         <p class="eyebrow">Инструменты HPWF</p>
@@ -65,14 +79,23 @@
   </header>
   <nav class="wrap tabs" aria-label="Разделы">
     <button type="button" class="tab home-tab" id="stickyHomeButton">Главная</button>
+<!-- owner-only:start -->
     <button class="tab" data-tab="potions" data-auth-only>Рецепты</button>
+<!-- owner-only:end -->
+<!-- owner-only:start -->
     <button class="tab" id="wantedNavButton" data-tab="wanted" data-auth-only hidden>Wanted</button>
+<!-- owner-only:end -->
     <button class="tab" data-tab="effect-planner">Хочу сварить</button>
+<!-- owner-only:start -->
     <button class="tab" data-tab="test-brew" data-auth-only>Виртуальный котёл</button>
+<!-- owner-only:end -->
     <button class="tab active" data-tab="ingredients">Каталог ингредиентов</button>
+    <button type="button" class="tab" data-home-anchor="moonStatus">Полнолуние</button>
     <button type="button" class="tab" data-home-anchor="valueCalculator">Калькулятор ценности</button>
     <button class="tab" data-tab="mechanics">Советы и секреты</button>
+<!-- owner-only:start -->
     <button class="tab" data-tab="inventory" data-editor-only hidden>Инвентаризация кладовой</button>
+<!-- owner-only:end -->
   </nav>
   <main class="wrap">
     <section id="ingredients" class="tab-panel active">
@@ -161,7 +184,8 @@
     <section id="mechanics" class="tab-panel">
       <div id="mechanicsContent" class="mechanics-grid"></div>
     </section>
-    <section id="test-brew" class="tab-panel">
+    <!-- owner-only:start -->
+<section id="test-brew" class="tab-panel">
       <div class="section-heading test-brew-heading">
         <div><p class="eyebrow">Закрытый инструмент</p><h2>Тестовая варка зелья</h2></div>
         <span id="testBrewIngredientCount" class="count-pill">0 из 11</span>
@@ -188,6 +212,7 @@
         </aside>
       </div>
     </section>
+<!-- owner-only:end -->
     <section id="effect-planner" class="tab-panel">
       <div class="section-heading"><div><p class="eyebrow">Подбор ингредиентов</p><h2>Хочу сварить зелье с нужным эффектом</h2></div></div>
       <form id="plannerForm" class="panel planner-form">
@@ -209,7 +234,8 @@
         <button id="plannerMore" type="button" class="admin-secondary-btn" hidden>Показать ещё</button>
       </div>
     </section>
-    <section id="potions" class="tab-panel">
+    <!-- owner-only:start -->
+<section id="potions" class="tab-panel">
       <div class="section-heading">
         <div><p class="eyebrow">База</p><h2>Зелья и рецепты</h2></div>
         <span id="recipeCount" class="count-pill" hidden>0</span>
@@ -288,7 +314,9 @@
         </div>
       </div>
     </section>
-    <section id="add-recipe" class="tab-panel">
+<!-- owner-only:end -->
+    <!-- owner-only:start -->
+<section id="add-recipe" class="tab-panel">
       <div class="section-heading">
         <div><h2>Добавить рецепт</h2></div>
       </div>
@@ -384,7 +412,9 @@
         </div>
       </form>
     </section>
-    <section id="wanted" class="tab-panel">
+<!-- owner-only:end -->
+    <!-- owner-only:start -->
+<section id="wanted" class="tab-panel">
       <div class="section-heading">
         <div><h2>Wanted</h2></div>
         <span id="wantedCount" class="count-pill">0</span>
@@ -412,7 +442,9 @@
       <div id="wantedCards" class="wanted-grid"></div>
       <button id="wantedMore" type="button" class="admin-secondary-btn" hidden>Показать ещё</button>
     </section>
-    <section id="inventory" class="tab-panel" data-editor-only hidden>
+<!-- owner-only:end -->
+    <!-- owner-only:start -->
+<section id="inventory" class="tab-panel" data-editor-only hidden>
       <div class="section-heading"><div><p class="eyebrow">Личная кладовая</p><h2>Инвентаризация кладовой</h2></div></div>
       <form id="inventoryForm" class="panel inventory-form">
         <label class="field" for="inventoryInput"><span>Запасы ингредиентов</span><textarea id="inventoryInput" rows="9" maxlength="30000" spellcheck="false" placeholder="Вставь таблицу со столбцом «У вас» или список из котла:&#10;Ингредиенты:&#10;3Соцветия вербены&#10;2Соцветия папоротника"></textarea></label>
@@ -429,25 +461,40 @@
       <p id="inventoryStatus" role="status" aria-live="polite"></p>
       <div id="inventoryCards" class="inventory-grid"></div>
     </section>
+<!-- owner-only:end -->
   </main>
   <footer class="wrap footer" aria-label="Служебные ссылки">
     <span>HPWF Potions</span><span aria-hidden="true">·</span>
     <button type="button" id="footerTopAction">Наверх страницы</button><span aria-hidden="true">·</span>
     <button type="button" id="footerHomeAction">На главную</button><span aria-hidden="true">·</span>
     <a href="https://harrypotter.com.ua/index.php?act=Msg&amp;CODE=4&amp;MID=207973" target="_blank" rel="noopener noreferrer">Связаться со мной</a><span aria-hidden="true">·</span>
+<!-- owner-only:start -->
     <button type="button" id="footerAuthAction"></button>
+<!-- owner-only:end -->
   </footer>
   </div>
   <script src="value-model.js?v=20261126-rare-spread1" defer></script>
-  <script src="app.js?v=20261201-inventory1" defer></script>
+  <script src="app.js?v=20261210-public-guest1" defer></script>
+<!-- owner-only:start -->
   <script src="admin.js?v=20261201-inventory1" defer></script>
+<!-- owner-only:end -->
   <script src="effect-planner.js?v=20261201-inventory1" defer></script>
   <script src="effect-planner-ui.js?v=20261129-exclude-l2-hour1" defer></script>
+<!-- owner-only:start -->
   <script src="wanted-planner.js?v=20261129-exclude-l2-hour1" defer></script>
+<!-- owner-only:end -->
+<!-- owner-only:start -->
   <script src="wanted-ui.js?v=20261129-exclude-l2-hour1" defer></script>
+<!-- owner-only:end -->
+<!-- owner-only:start -->
   <script src="editing.js?v=20261129-duration-chance-menu3" defer></script>
+<!-- owner-only:end -->
+<!-- owner-only:start -->
   <script src="inventory-planner.js?v=20261201-inventory-table2" defer></script>
+<!-- owner-only:end -->
+<!-- owner-only:start -->
   <script src="inventory-ui.js?v=20261201-inventory-clean1" defer></script>
+<!-- owner-only:end -->
 </body>
 </html>
 

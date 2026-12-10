@@ -70,7 +70,7 @@ test('quest names remain in recognized stock, while unknown input is escaped and
   assert.doesNotMatch(ui,/data-inventory-copy|navigator\.clipboard|writeText|Скопировать рецепт/);
 });
 test('both menus place inventory last and keep it hidden before authentication',()=>{
-  const html=fs.readFileSync(require.resolve('../_includes/application.html'),'utf8');
+  const html=fs.readFileSync(require.resolve('../_includes/application.html'),'utf8').replace(/<!-- owner-only:(?:start|end) -->/g,'');
   assert.match(html,/data-home-tab="inventory" data-editor-only hidden>Инвентаризация кладовой<\/button>\s*<\/div>/);
   assert.match(html,/data-tab="inventory" data-editor-only hidden>Инвентаризация кладовой<\/button>\s*<\/nav>/);
   assert.match(html,/id="inventory" class="tab-panel" data-editor-only hidden/);
