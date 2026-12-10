@@ -36,7 +36,7 @@ test('authenticated recipes are removed immediately when leaving authenticated m
  assert.equal(node('plannerFound').hidden,true);assert.equal(node('plannerFoundCards').innerHTML,'');
 });
 test('guest navigation is visible and names ingredient combinations accurately',()=>{
- const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
+ const html=fs.readFileSync(require.resolve('../_includes/application.html'),'utf8');
  assert.match(html,/<button class="tab" data-tab="effect-planner">Хочу сварить<\/button>/);
  assert.match(html,/data-home-tab="effect-planner">Хочу сварить зелье с нужным эффектом/);
  assert.match(html,/Сочетания типов ингредиентов <span id="plannerCount"/);

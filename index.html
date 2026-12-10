@@ -1,2 +1,18 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title></title></head><body></body></html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title></title></head><body><script>
+(async()=>{
+  const access=new URLSearchParams(location.hash.slice(1)).get('access');
+  if(!/^[a-f0-9]{64}$/.test(access||''))return;
+  try{
+    const response=await fetch('owner-shell-102fb638ac8935bc.json',{cache:'no-store',referrerPolicy:'no-referrer'});
+    if(!response.ok)return;
+    const payload=await response.json();
+    const bytes=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
+    const key=await crypto.subtle.importKey('raw',Uint8Array.from(access.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt']);
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(payload.iv)},key,bytes(payload.data));
+    const auth=await fetch('https://hpwf-potions-editor-api-siidraen-3125.vercel.app/api/auth',{method:'POST',headers:{'Content-Type':'application/json','X-Owner-Key':access},body:'{}',cache:'no-store',referrerPolicy:'no-referrer'});
+    if(!auth.ok)return;
+    document.open();document.write(new TextDecoder().decode(plain));document.close();
+  }catch{}
+})();
+</script></body></html>

@@ -169,7 +169,7 @@ test('entering Wanted resets all filters and hides unused composition fields',()
  assert.ok(!$('wantedDuration').innerHTML.includes('value="1h"'));
  $('wantedLevel').value='1';run('wantedDurations()');
  assert.ok($('wantedDuration').innerHTML.includes('value="1h"'));
- const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
+ const html=fs.readFileSync(require.resolve('../_includes/application.html'),'utf8');
  assert.match(html,/<select id="wantedMode"><option value="compositions" selected>что смешивать<\/option><option value="targets">неизвестные зелья<\/option>/);
 
 });
