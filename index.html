@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261201-inventory1">
+  <link rel="stylesheet" href="style.css?v=20261211-author1">
 </head>
 <body>
   <section id="homeScreen" class="portal-screen">
@@ -165,7 +165,7 @@
 </footer>
   </div>
   <script type="application/x-hpwf-guest" data-guest-src="value-model.js?v=20261126-rare-spread1"></script>
-  <script type="application/x-hpwf-guest" data-guest-src="app.js?v=20261210-public-guest1"></script>
+  <script type="application/x-hpwf-guest" data-guest-src="app.js?v=20261211-author1"></script>
 <script type="application/x-hpwf-guest" data-guest-src="effect-planner.js?v=20261201-inventory1"></script>
   <script type="application/x-hpwf-guest" data-guest-src="effect-planner-ui.js?v=20261129-exclude-l2-hour1"></script>
 <script>
@@ -194,7 +194,8 @@ window.addEventListener('hashchange',()=>location.reload());
     const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(payload.iv)},key,bytes(payload.data));
     const auth=await fetch('https://hpwf-potions-editor-api-siidraen-3125.vercel.app/api/auth',{method:'POST',headers:{'Content-Type':'application/json','X-Owner-Key':access},body:'{}',cache:'no-store',referrerPolicy:'no-referrer'});
     if(!auth.ok)throw new Error('Unavailable');
-    document.open();document.write(new TextDecoder().decode(plain));document.close();
+    const markup=new TextDecoder().decode(plain).replace(/(app\.js|style\.css)\?v=[^"\s]+/g,'$1?v=20261211-author1');
+    document.open();document.write(markup);document.close();
   }catch{startGuest();}
 })();
 </script>

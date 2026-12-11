@@ -10,7 +10,7 @@ const durationOrder=["5m","1h","5h","10h","1w","1mo","2mo"];
 const effectLabels={concentration:"Концентрация",resistance:"Устойчивость",efficiency:"Эффективность",mana:"Мана",custom:"Уникальный эффект"};
 const effectWords={concentration:"концентрации",resistance:"устойчивости",efficiency:"эффективности",mana:"маны"};
 let recipeView="special";
-const recipeFilterState={rangeKey:""};
+const recipeFilterState={rangeKey:"",author:""};
 const recipeEffectOrder=["concentration","efficiency","resistance"];
 const potionCollator=new Intl.Collator("ru",{numeric:true,sensitivity:"base"});
 let accessMode=document.documentElement?.dataset?.access==="guest"?"guest":"locked";
@@ -313,7 +313,7 @@ function testBrewExistingResult(potions){
     const value=potion.value!=null?'<p class="test-brew-observed-value">Ценность: '+fmt(potion.value)+'</p>':'<p class="test-brew-observed-value calculated">Расчётная ценность: '+calculatedValueText(estimate)+'</p>';
     return '<article class="test-brew-match"><h4>'+esc(potionTitle(potion))+'</h4><p class="meta">'+esc(meta)+'</p>'
       +(potionEffectSummary(potion)?'<p class="potion-effect">'+esc(potionEffectSummary(potion))+'</p>':"")
-      +(potion.author?'<p class="test-brew-author">Автор: '+esc(potion.author)+'</p>':"")+value+'</article>';
+      +(potion.author?'<p class="test-brew-author">Автор: '+potionAuthorButton(potion.author)+'</p>':"")+value+'</article>';
   }).join("");
   $("testBrewResult").innerHTML=testBrewExpandedRecipe()+'<section class="test-brew-conclusion"><div class="test-brew-result-title found"><p class="eyebrow">Совпадение найдено</p><h3>'+(potions.length===1?'Этот рецепт уже есть в базе':'Этот рецепт соответствует нескольким зельям')+'</h3></div><div class="test-brew-matches">'+cards+'</div></section>';
 }
@@ -522,7 +522,7 @@ function recipeMatchesAvailability(r){
 }
 function recipesVisibleForPotion(p){
   const recipes=recipesForPotion(p.id);
-  if(recipeAvailabilityIsDefault())return recipes;
+  if(potionMatchesAuthorQuery(p)||recipeAvailabilityIsDefault())return recipes;
   return recipes.filter(recipeMatchesAvailability);
 }
 function potionMatchesAvailability(p){
@@ -559,6 +559,7 @@ function setRecipeFilterOptions(select,items,emptyLabel){
 }
 function updateRecipeFilterControls(){
   const level=currentRecipeLevel(),panel=$("recipeAdvancedFilters");
+  if(recipeAuthorSearchResults()!==null){panel.hidden=true;return;}
   panel.hidden=false;
   document.querySelector(".recipe-era-filter").hidden=!level;
   if(!level){
@@ -595,13 +596,40 @@ function updateRecipeFilterControls(){
 function potionSearchText(p){
   return recipeSearchNorm([potionTitle(p),p.name,p.number].filter(x=>x!=null&&x!=="").join(" "));
 }
+function potionAuthorButton(author){
+  const nick=String(author??"").trim();
+  return nick?'<button type="button" class="potion-author-link" data-potion-author="'+esc(nick)+'" aria-label="'+esc("Показать зелья автора "+nick)+'">'+esc(nick)+'</button>':"";
+}
+function potionMatchesAuthorQuery(p){
+  const query=norm($("recipeSearch")?.value),author=norm(p.author);
+  if(!query||!author)return false;
+  return recipeFilterState.author?author===norm(recipeFilterState.author):author.includes(query);
+}
+function recipeAuthorSearchResults(){
+  if(!norm($("recipeSearch")?.value))return null;
+  const matches=Object.values(state.potions).flat().filter(potionMatchesAuthorQuery);
+  if(!matches.length&&!recipeFilterState.author)return null;
+  return [...new Map(matches.filter(p=>recipesForPotion(p.id).length).map(p=>[p.id,p])).values()].sort(comparePotions);
+}
+function searchPotionsByAuthor(author){
+  if(accessMode!=="authenticated")return;
+  const field=$("recipeSearch"),nick=String(author??"").trim();
+  if(!field||!nick)return;
+  field.value=nick;recipeFilterState.author=nick;
+  openFunctionalTab("potions");updateRecipeFilterControls();renderRecipeBrowser();
+  field.focus({preventScroll:true});
+}
+function clearPotionAuthorSearch(){
+  const field=$("recipeSearch");if(!field)return;
+  field.value="";recipeFilterState.author="";
+  updateRecipeFilterControls();renderRecipeBrowser();field.focus({preventScroll:true});
+}
 function renderPotionAuthorNote(p){
-  if(!["special","mana"].includes(p.category)) return "";
-  const comment=String(p.description??"").trim(),author=String(p.author??"").trim();
+  const comment=["special","mana"].includes(p.category)?String(p.description??"").trim():"",author=String(p.author??"").trim();
   if(!comment&&!author) return "";
   return '<div class="potion-author-note">'
     +(comment?'<p class="potion-author-comment">'+esc(comment)+'</p>':"")
-    +(author?'<p class="potion-author-name">Автор: '+esc(author)+'</p>':"")+'</div>';
+    +(author?'<p class="potion-author-name">Автор: '+potionAuthorButton(author)+'</p>':"")+'</div>';
 }
 function renderPotionCard(p){
   const rs=recipesVisibleForPotion(p);
@@ -706,12 +734,19 @@ function renderSpecialView(){
     +otherSpecialSection(list);
 }
 function visiblePotionCount(){
+  const authorResults=recipeAuthorSearchResults();if(authorResults!==null)return authorResults.length;
   let list=recipeView==="special"?[...(state.potions.special||[]),...(state.potions.mana||[])]:[
     ...(state.potions["standard-new"]||[]),...(state.potions["standard-old"]||[])
   ].filter(p=>p.level===Number(recipeView.replace("level","")));
   return filterPotions(list).length;
 }
 function renderRecipeSearchResults(){
+  const authorResults=recipeAuthorSearchResults();
+  if(authorResults!==null){
+    const title="Поиск по автору: «"+$("recipeSearch").value.trim()+"»";
+    return '<div class="recipe-page-title"><p class="eyebrow">По всей базе</p><h2>'+esc(title)+'</h2><button type="button" class="text-action" data-clear-author-search>Сбросить поиск</button></div>'
+      +(authorResults.length?'<div class="duration-content">'+authorResults.map(renderPotionCard).join("")+'</div>':'<div class="panel empty-state">По этому запросу ничего не найдено.</div>');
+  }
   const level=Number(recipeView.replace("level",""));
   const list=recipeView==="special"?[...(state.potions.special||[]),...(state.potions.mana||[])]:[
     ...(state.potions["standard-new"]||[]),...(state.potions["standard-old"]||[])
@@ -797,7 +832,13 @@ document.querySelector('[data-filter-group="ingredient-season"] summary').addEve
 document.addEventListener("click",e=>{if(!e.target.closest(".check-select"))document.querySelectorAll(".check-select[open]").forEach(select=>select.open=false);});
 $("moonInfoToggle").addEventListener("click",()=>{const panel=$("moonStatus"),show=panel.hidden;panel.hidden=!show;$("moonInfoToggle").setAttribute("aria-expanded",String(show));if(show)renderMoonStatus();});
 window.setInterval(()=>{if(!$("moonStatus").hidden)renderMoonStatus();},60000);
-$("recipeSearch")?.addEventListener("input",renderRecipeBrowser);
+if($("recipeSearch"))$("recipeSearch").placeholder="Номер, название зелья или ник автора";
+$("recipeSearch")?.addEventListener("input",()=>{recipeFilterState.author="";updateRecipeFilterControls();renderRecipeBrowser();});
+document.addEventListener("click",event=>{
+  const author=event.target.closest("[data-potion-author]");
+  if(author){event.preventDefault();searchPotionsByAuthor(author.dataset.potionAuthor);}
+  else if(event.target.closest("[data-clear-author-search]")){event.preventDefault();clearPotionAuthorSearch();}
+});
 document.querySelectorAll('input[name="recipe-era"]').forEach(input=>input.addEventListener("change",()=>{recipeFilterState.rangeKey="";updateRecipeFilterControls();renderRecipeBrowser();}));
 for(const group of ["recipe-rarity","recipe-moon"]){
   document.querySelectorAll('input[name="'+group+'"]').forEach(input=>input.addEventListener("change",()=>{

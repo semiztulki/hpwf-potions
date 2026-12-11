@@ -469,3 +469,5 @@ tbody tr:hover{background:#f5f0fa}
 #inventorySummary th,#inventorySummary td{font-variant-numeric:tabular-nums;font-size:1rem}
 @media(max-width:760px){.inventory-grid,.inventory-filters{grid-template-columns:minmax(0,1fr)}.inventory-form,.inventory-card{padding:18px}.inventory-buttons>*{width:100%}}
 
+
+.potion-author-link{border:0;padding:0;background:transparent;color:var(--accent);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left;overflow-wrap:anywhere}.potion-author-link:hover{color:var(--ink)}.potion-author-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
