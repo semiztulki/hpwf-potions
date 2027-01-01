@@ -38,6 +38,15 @@ function showAccessScreen(){
   $("entryPassword").value="";
   $("entryLoginStatus").textContent="";
 }
+// Preserve the private access key in the URL fragment; never put it in a query or storage.
+function rememberInventoryLink(){
+  if(typeof location==="undefined"||typeof URLSearchParams==="undefined"||typeof history==="undefined")return;
+  const params=new URLSearchParams(location.hash.slice(1));
+  if(!/^[a-f0-9]{64}$/.test(params.get("access")||""))return;
+  if(params.get("tab")==="inventory")return;
+  params.set("tab","inventory");
+  history.replaceState(history.state,"",location.pathname+location.search+"#"+params.toString());
+}
 function openFunctionalTab(id){
   if(id==="inventory"&&(typeof inventoryEditorAccess!=="function"||!inventoryEditorAccess()))return openFunctionalTab("add-recipe");
   if(["potions","test-brew","add-recipe","wanted"].includes(id)&&accessMode!=="authenticated") return showAccessScreen();
@@ -46,6 +55,7 @@ function openFunctionalTab(id){
   const navButton=document.querySelector('.tab[data-tab="'+id+'"]');
   if(navButton) navButton.classList.add("active");
   $(id).classList.add("active");
+  if(id==="inventory")rememberInventoryLink();
   updateAccessChrome();
   showPortalScreen("functionalScreen");
   window.scrollTo({top:0,behavior:"instant"});
@@ -862,4 +872,5 @@ initRussianFormValidation();
 initTabs();
 if(accessMode==="guest")showHome("guest");
 load();
+
 

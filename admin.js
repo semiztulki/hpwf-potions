@@ -396,6 +396,36 @@ async function adminApiCall(path,body){
   if(!r.ok) throw new Error(data.error||("Ошибка сервера: "+r.status));
   return data;
 }
+let adminInventoryLinkPending=false;
+function adminRequestedInventory(){
+  if(typeof location==="undefined"||typeof URLSearchParams==="undefined")return false;
+  const params=new URLSearchParams(location.hash.slice(1));
+  return /^[a-f0-9]{64}$/.test(params.get("access")||"")&&params.get("tab")==="inventory";
+}
+function adminRouteInventoryLink(){
+  if(!adminInventoryLinkPending||accessMode!=="authenticated"||!adminState.password)return;
+  if(adminState.writePassword){
+    adminInventoryLinkPending=false;
+    openFunctionalTab("inventory");
+  }else{
+    openFunctionalTab("add-recipe");
+    a$("editorLoginStatus").textContent="Введи пароль редактора, чтобы открыть инвентаризацию кладовой.";
+  }
+}
+async function adminResumeInventoryLink(savedPassword){
+  if(!adminInventoryLinkPending||accessMode!=="authenticated"||adminState.password!==savedPassword)return;
+  if(adminState.writePassword){
+    const savedWritePassword=adminState.writePassword;
+    try{await adminApiCall("/add-auth",{});}
+    catch(err){
+      if(adminState.password!==savedPassword||adminState.writePassword!==savedWritePassword)return;
+      adminState.writePassword="";
+      sessionStorage.removeItem("hpwf-add-recipe-password");
+      adminRenderAuth();
+    }
+  }
+  if(adminState.password===savedPassword)adminRouteInventoryLink();
+}
 async function adminAuthenticate(password){
   if(!password) throw new Error("Введи пароль.");
   adminState.password=password;
@@ -416,6 +446,7 @@ async function adminLogin(){
   sessionStorage.setItem("hpwf-add-recipe-password",password);
   adminRenderAuth();
   a$("editorPassword").value="";
+  adminRouteInventoryLink();
 }
 async function databaseLogin(){
   const password=a$("databasePassword").value;
@@ -514,6 +545,7 @@ function adminSyncEffectMode(){
 function initAdmin(){
   if(adminState.ready||!state.ingredients?.length) return;
   adminState.ready=true;
+  adminInventoryLinkPending=adminRequestedInventory();
   adminPopulateBuilder();
   adminSyncEffectMode();
 
@@ -566,7 +598,7 @@ function initAdmin(){
   a$("entryLoginButton").addEventListener("click",async ()=>{
     const st=a$("entryLoginStatus"),password=a$("entryPassword").value;
     st.textContent="Проверяю пароль…";st.className="admin-status";
-    try{await adminAuthenticate(password);st.textContent="";showHome("authenticated");}
+    try{await adminAuthenticate(password);st.textContent="";showHome("authenticated");adminRouteInventoryLink();}
     catch(err){adminState.password="";sessionStorage.removeItem("hpwf-editor-password");st.textContent=userErrorText(err);st.className="admin-status error";}
   });
   a$("entryPassword").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();a$("entryLoginButton").click();}});
@@ -616,7 +648,7 @@ function initAdmin(){
     adminState.writePassword=savedWritePassword||"";
     adminRenderAuth();
     showHome("authenticated");
-    loadPrivateData(savedPassword).catch(()=>{
+    loadPrivateData(savedPassword).then(()=>adminResumeInventoryLink(savedPassword)).catch(()=>{
       adminState.password="";
       adminState.writePassword="";
       sessionStorage.removeItem("hpwf-editor-password");
@@ -628,4 +660,5 @@ function initAdmin(){
 }
 document.addEventListener("hpwf:data-ready",initAdmin);
 if(typeof state!=="undefined"&&state.ingredients?.length) initAdmin();
+
 
