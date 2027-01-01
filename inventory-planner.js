@@ -170,7 +170,7 @@
         candidate.sequence=sequence;candidate.outcomes=wanted.coverage(c,scenes,true).outcomes;
         let at=0;while(at<best.length&&compare(best[at],candidate)<=0)at++;
         best.splice(at,0,candidate);if(best.length>limit)best.pop();
-      },{capacities,moon:filters.moon==='with'?true:filters.moon==='without'?false:'all'});
+      },{capacities,maxSeasonal:filters.maxSeasonal,moon:filters.moon==='with'?true:filters.moon==='without'?false:'all'});
     }
     return best;
   }

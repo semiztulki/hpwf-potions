@@ -1,9 +1,17 @@
 'use strict';
 const wantedDiscovery={rows:[],limit:30,revision:0,cache:new Map(),ingredients:null,mechanics:null,compositionResult:null};
+// Insert into the already encrypted owner shell without requiring a private key or changing access.
+if(!$('wantedSeasonalLimit')){
+  $('wantedRarity').closest('label').insertAdjacentHTML('afterend','<label class="field seasonal-limit" id="wantedSeasonalLimitField"><span>Сезонных ингредиентов, не более: <output id="wantedSeasonalLimitValue" for="wantedSeasonalLimit">11</output></span><input id="wantedSeasonalLimit" type="range" min="0" max="11" step="1" value="11"></label>');
+}
+function wantedSeasonalLabel(){
+  $('wantedSeasonalLimitValue').textContent=$('wantedSeasonalLimit').value;
+}
 function wantedEditorAccess(){return accessMode==='authenticated'&&!!adminState.password;}
 function wantedResetFilters(){
   for(const id of ['wantedLevel','wantedDuration','wantedType','wantedRarity'])$(id).value='all';
   $('wantedMode').value='compositions';$('wantedOrder').value='rare';$('wantedNoMoon').checked=false;
+  $('wantedSeasonalLimit').value='11';wantedSeasonalLabel();
   wantedDurations();
 }
 function wantedDurations(){
@@ -17,6 +25,7 @@ function wantedControlLabels(){
   const compositions=$('wantedMode').value==='compositions';
   $('wantedDurationField').hidden=compositions;$('wantedTypeField').hidden=compositions;
   $('wantedOrderField').hidden=!compositions;
+  $('wantedSeasonalLimitField').hidden=!compositions;
   if($('wantedOrder').options)$('wantedOrder').options[1].textContent='больший шанс наварить кросивое';
 
 }
@@ -44,6 +53,7 @@ function renderDiscoveryWanted(){
     if(wantedDiscovery.ingredients!==state.ingredients||wantedDiscovery.mechanics!==state.mechanics){wantedDiscovery.cache.clear();wantedDiscovery.ingredients=state.ingredients;wantedDiscovery.mechanics=state.mechanics;}
     const availability=HpwfWantedPlanner.sequenceAvailability(state.ingredients,state.actions,Object.values(state.recipes).flat()),options=HpwfWantedPlanner.enumerationOptions(new Set(),availability);
     if($('wantedNoMoon').checked)options.moon=false;
+    if(compositionMode)options.maxSeasonal=Number($('wantedSeasonalLimit').value||11);
     const known=HpwfWantedPlanner.catalog([...(state.catalogPotions||[]),...Object.values(state.potions).flat(),...(state.wanted||[])],Object.values(state.recipes).flat(),state.ingredients,state.mechanics);
     const rows=[],compositions=[];
     for(const level of levels){
@@ -83,6 +93,8 @@ function wantedCalculate(q){
 }
 $('wantedLevel').addEventListener('change',()=>{wantedDurations();renderDiscoveryWanted();});
 for(const id of ['wantedDuration','wantedType','wantedOrder','wantedRarity','wantedNoMoon'])$(id).addEventListener('change',renderDiscoveryWanted);
+$('wantedSeasonalLimit').addEventListener('input',wantedSeasonalLabel);
+$('wantedSeasonalLimit').addEventListener('change',renderDiscoveryWanted);
 $('wantedMode').addEventListener('change',()=>{if($('wantedMode').value==='compositions'){$('wantedDuration').value='all';$('wantedType').value='all';}renderDiscoveryWanted();});
 $('wantedMore').addEventListener('click',()=>{wantedDiscovery.limit+=30;wantedRenderPage();});
 $('wantedCards').addEventListener('click',event=>{
@@ -100,6 +112,6 @@ function wantedRenderCompositions(){
   const r=wantedDiscovery.compositionResult;if(!r)return;
   $('wantedCount').textContent=fmt(r.candidates.length);
   $('wantedCards').classList.add('wanted-compositions');
-  $('wantedCards').innerHTML=r.candidates.slice(0,wantedDiscovery.limit).map((c,i)=>'<article class="panel wanted-card"><h3>Шанс сварить что-то новенькое: ≈'+new Intl.NumberFormat('ru-RU',{style:'percent',maximumFractionDigits:1}).format(c.probability)+'</h3><p class="meta">'+c.level+' уровень</p><div class="planner-groups">'+c.groups.map((g,j)=>c.counts[j]?plannerGroupTile(g,c.counts[j]):'').join('')+(c.moon?plannerMoonTile():'')+'</div><p class="meta">Ценность: '+fmt(Math.round(c.minimum))+'–'+fmt(Math.round(c.maximum))+'</p><details class="wanted-outcomes"><summary>Какие зелья мы пытаемся сварить</summary>'+c.outcomes.map((o,j)=>'<div><strong>'+esc(calculatorDurationLabels[o.duration])+' · '+esc(effectLabels[o.type])+'</strong><p>'+o.gaps.map(([a,b])=>a===b?String(a):a+'–'+b).join(', ')+(o.type==='efficiency'?'%':'')+'</p><button type="button" class="wanted-add-link" data-wanted-outcome="'+i+':'+j+'">Как сварить?</button></div>').join('')+'</details></article>').join('')||'<div class="panel empty-state">Для этих фильтров нет новых целей.</div>';
+  $('wantedCards').innerHTML=r.candidates.slice(0,wantedDiscovery.limit).map((c,i)=>'<article class="panel wanted-card"><h3>Шанс сварить что-то новенькое: ≈'+new Intl.NumberFormat('ru-RU',{style:'percent',maximumFractionDigits:1}).format(c.probability)+'</h3><p class="meta">'+c.level+' уровень · сезонных ингредиентов: '+c.seasonalN+'</p><div class="planner-groups">'+c.groups.map((g,j)=>c.counts[j]?plannerGroupTile(g,c.counts[j]):'').join('')+(c.moon?plannerMoonTile():'')+'</div><p class="meta">Ценность: '+fmt(Math.round(c.minimum))+'–'+fmt(Math.round(c.maximum))+'</p><details class="wanted-outcomes"><summary>Какие зелья мы пытаемся сварить</summary>'+c.outcomes.map((o,j)=>'<div><strong>'+esc(calculatorDurationLabels[o.duration])+' · '+esc(effectLabels[o.type])+'</strong><p>'+o.gaps.map(([a,b])=>a===b?String(a):a+'–'+b).join(', ')+(o.type==='efficiency'?'%':'')+'</p><button type="button" class="wanted-add-link" data-wanted-outcome="'+i+':'+j+'">Как сварить?</button></div>').join('')+'</details></article>').join('')||'<div class="panel empty-state">Для этих фильтров нет новых целей.</div>';
   $('wantedMore').hidden=wantedDiscovery.limit>=r.candidates.length;
 }

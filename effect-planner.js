@@ -47,6 +47,7 @@
   }
   function eachComposition(levelWanted,ingredients,mechanics,accept,options={}){
     const gs=groups(ingredients,levelWanted),counts=gs.map(()=>0);
+    const maxSeasonal=Number.isInteger(options.maxSeasonal)?Math.max(0,Math.min(11,options.maxSeasonal)):11;
     const modifiers=mechanics.value?.modifierModel;
     const spreads={common:modifiers?.byRarity?.common?.relativeSpread??.15,seasonal:modifiers?.byRarity?.seasonal?.relativeSpread??.05,very_rare:modifiers?.byRarity?.very_rare?.relativeSpread??.01};
     function visit(index,left,base,radius,level,commonN,seasonalN,rareN){
@@ -64,7 +65,8 @@
       }
       const g=gs[index];
       const capacity=options.capacities?.[g.key];
-      const maximumCount=capacity==null?left:Math.min(left,Math.max(0,Math.floor(capacity)));
+      const groupMaximum=capacity==null?left:Math.min(left,Math.max(0,Math.floor(capacity)));
+      const maximumCount=g.rarity==="seasonal"?Math.min(groupMaximum,maxSeasonal-seasonalN):groupMaximum;
       for(let n=0;n<=maximumCount;n++){
         counts[index]=n;
         visit(index+1,left-n,base+n*g.power,radius+n*g.power*spreads[g.rarity],n?Math.max(level,g.level):level,commonN+(g.rarity==="common"?n:0),seasonalN+(g.rarity==="seasonal"?n:0),rareN+(g.rarity==="very_rare"?n:0));
